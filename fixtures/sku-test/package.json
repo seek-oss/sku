@@ -12,11 +12,16 @@
     "react": "catalog:",
     "react-dom": "catalog:"
   },
+  "dependencies": {
+    "@apollo/client": "^3.14.0",
+    "@sku-private/3rd-party-cjs-interop-dep": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
   "devDependencies": {
     "@testing-library/dom": "catalog:",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.0",
-    "@types/jest": "^30.0.0",
     "@types/react": "catalog:",
     "sku": "workspace:*",
     "vitest": "catalog:"

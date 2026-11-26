@@ -44,3 +44,16 @@ describe('vitest CJS interop', () => {
     await expect(process).toMatchExitCode(0);
   });
 });
+
+describe('vitest node tests', () => {
+  it('should run `.node.test.*` files in the node environment', async () => {
+    const process = await sku('test', [
+      'run',
+      'src/environment.node.test.ts',
+      'src/vitest.test.ts',
+    ]);
+
+    await expect(process).toMatchExitCode(0);
+    expect(await process.findByText(/4 passed/i)).toBeInTheConsole();
+  });
+});

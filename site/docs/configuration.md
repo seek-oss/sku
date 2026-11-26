@@ -812,10 +812,22 @@ This is also the default listen port for the webpack production server.
 
 ## setupTests
 
-Type: `string | Array<string>`
+Type: `string | Array<string> | { dom?: string | Array<string>; node?: string | Array<string> }`
 
 Point to one or more files that run before your tests to configure the testing environment.
 See [Setting up tests](./testing.md#setting-up-tests).
+
+A string or array of strings applies to the `dom` environment, which runs all tests except `.node.test.*` files.
+Use an object to configure setup files for each environment.
+
+```ts
+export default {
+  setupTests: {
+    dom: './setup-dom-tests.ts',
+    node: './setup-node-tests.ts',
+  },
+} satisfies SkuConfig;
+```
 
 ## sites
 

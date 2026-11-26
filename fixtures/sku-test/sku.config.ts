@@ -1,6 +1,9 @@
 import { makeStableViteHashes } from '@sku-private/test-utils';
 
 export default {
-  setupTests: ['./setup-test.ts'],
+  setupTests: {
+    dom: ['./setup-test.ts'],
+    node: ['./setup-test.node.ts'],
+  },
   dangerouslySetViteConfig: makeStableViteHashes,
 };

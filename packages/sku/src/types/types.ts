@@ -392,9 +392,20 @@ interface SkuConfigBase {
   /**
    * Point to a JS file that will run before your tests to setup the testing environment.
    *
+   * A string or array of strings applies to the `dom` test environment.
+   * Use an object to configure setup files per environment.
+   *
    * @link https://seek-oss.github.io/sku/configuration#setuptests
    */
-  setupTests?: string | string[];
+  setupTests?:
+    | string
+    | string[]
+    | {
+        /** Setup files for DOM tests (all tests except `.node.test.*` files) */
+        dom?: string | string[];
+        /** Setup files for `.node.test.*` tests */
+        node?: string | string[];
+      };
 
   /**
    * An array of sites the app supports. These usually correspond to each domain the app is hosted under.

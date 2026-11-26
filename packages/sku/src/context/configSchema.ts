@@ -24,6 +24,11 @@ const languagesToRender = {
   items: [{ type: 'string' }],
 };
 
+const setupFiles = [
+  { type: 'string', optional: true },
+  { type: 'array', items: 'string', optional: true },
+];
+
 const routes = {
   type: 'array',
   items: [
@@ -138,6 +143,15 @@ export default validator.compile({
       type: 'array',
       items: 'string',
       optional: true,
+    },
+    {
+      type: 'object',
+      strict: true,
+      optional: true,
+      props: {
+        dom: setupFiles,
+        node: setupFiles,
+      },
     },
   ],
   initialPath: {

@@ -146,6 +146,30 @@ describe('listen probes', () => {
     ]);
   });
 
+  it('registers shutdown signal listeners before marking /readyz ready', async () => {
+    let listenerCountsAtReady: { sigterm: number; sigint: number } | undefined;
+    const info = vi.spyOn(console, 'info').mockImplementation((message) => {
+      if (message === 'readiness starting -> ready') {
+        listenerCountsAtReady = {
+          sigterm: process.listenerCount('SIGTERM'),
+          sigint: process.listenerCount('SIGINT'),
+        };
+      }
+    });
+
+    try {
+      const result = await listen({
+        ...baseListenOptions,
+        port: 0,
+      });
+      servers.push(result);
+    } finally {
+      info.mockRestore();
+    }
+
+    expect(listenerCountsAtReady).toEqual({ sigterm: 1, sigint: 1 });
+  });
+
   it('answers /livez and /readyz before static files', async () => {
     clientDirectory = await mkdtemp(path.join(tmpdir(), 'sku-ssr-static-'));
     await writeFile(path.join(clientDirectory, 'livez'), 'static-livez');

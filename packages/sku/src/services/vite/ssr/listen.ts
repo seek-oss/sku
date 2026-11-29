@@ -295,8 +295,8 @@ export const listen = async (
     throw error;
   }
 
-  probes.markReady();
   shutdown.register();
+  probes.markReady();
 
   return { app: serverApp, httpServer };
 };

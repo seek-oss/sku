@@ -106,24 +106,25 @@ See [Routing → React Router route middleware](./routing.md#react-router-route-
 
 ## Probe routes
 
-sku serves `GET` and `HEAD /livez` and `GET` and `HEAD /readyz` on `sku start` and the production server.
-Both are mounted ahead of request context, static files, Vite, dev server middleware, and your middleware.
+sku serves `GET` and `HEAD` requests to `/livez` and `/readyz` on `sku start` and the production server.
+sku mounts both routes before request context, static files, Vite, dev server middleware, and your middleware.
 
-`/livez` returns 200 with the body `ok` when the process can run the handler, including while the server is [shutting down](./entries.md#onshutdown).
+`/livez` returns 200 with the body `ok` when the process can run the handler, including during [shutdown](./entries.md#onshutdown).
 It does no I/O and calls nothing else.
 A stuck event loop fails the probe by timeout.
 
-`/readyz` returns 503 with the body `unavailable` until the server is listening and [`onListen`](./entries.md#onlisten) has returned.
-It then returns 200 `ok` until shutdown.
-On `SIGTERM` or `SIGINT` it returns 503 immediately.
-`/livez` stays 200.
+`/readyz` returns 503 with the body `unavailable` until the server listens on the port and [`onListen`](./entries.md#onlisten) returns.
+After `onListen` returns, `/readyz` returns 200 with the body `ok` until shutdown.
+On `SIGTERM` or `SIGINT`, `/readyz` returns 503 immediately, while `/livez` still returns 200.
 
 Other methods on `/livez` and `/readyz` return 405 with `Allow: GET, HEAD` and do not reach your middleware.
 Other paths, including `/health`, `/healthz`, `/startupz`, `/livez/other`, and `/readyz/other`, still reach your middleware.
 
 Responses use `Content-Type: text/plain; charset=utf-8` and `Cache-Control: no-store`.
 Bodies are `ok` or `unavailable`.
+
 sku logs readiness state changes, such as `ready -> draining`, and does not log each probe.
+
 These routes take no app callback.
 Use `onListen` for one-time startup work.
 

@@ -210,8 +210,8 @@ catalogs:
       specifier: ^2.3.26
       version: 2.3.27
     '@vocab/vite':
-      specifier: ^1.0.6
-      version: 1.0.8
+      specifier: ^1.1.0
+      version: 1.1.0
     braid-design-system:
       specifier: ^34.0.0
       version: 34.10.0
@@ -379,6 +379,9 @@ importers:
       dedent:
         specifier: ^1.5.1
         version: 1.7.2(babel-plugin-macros@3.1.0)
+      outvariant:
+        specifier: ^1.4.3
+        version: 1.4.3
       sku:
         specifier: workspace:*
         version: link:../../packages/sku
@@ -1579,6 +1582,34 @@ importers:
         specifier: ^1004.11.0
         version: 1004.11.0(@pnpm/logger@1001.0.1)
 
+  packages/rolldown-plugin-display-name:
+    dependencies:
+      magic-string:
+        specifier: ^1.4.5
+        version: 1.4.5
+      oxc-parser:
+        specifier: ^0.159.0
+        version: 0.159.0
+    devDependencies:
+      '@sku-private/tsdown':
+        specifier: workspace:*
+        version: link:../../private/tsdown
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      dedent:
+        specifier: ^1.7.2
+        version: 1.7.2(babel-plugin-macros@3.1.0)
+      rolldown:
+        specifier: ^1.3.2
+        version: 1.3.3
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.5(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(jsdom@26.1.0)(vite@8.3.5)
+
   packages/rolldown-plugin-unassert:
     dependencies:
       magic-string:
@@ -1600,9 +1631,6 @@ importers:
       dedent:
         specifier: ^1.7.2
         version: 1.7.2(babel-plugin-macros@3.1.0)
-      fake-dep:
-        specifier: file:./tests/fake-dep
-        version: file:packages/rolldown-plugin-unassert/tests/fake-dep
       rolldown:
         specifier: ^1.3.2
         version: 1.3.3
@@ -1672,6 +1700,9 @@ importers:
       '@sku-lib/babel-plugin-display-name':
         specifier: workspace:^
         version: link:../babel-plugin-display-name
+      '@sku-lib/rolldown-plugin-display-name':
+        specifier: workspace:^
+        version: link:../rolldown-plugin-display-name
       '@sku-lib/vite':
         specifier: workspace:^
         version: link:../vite
@@ -1728,7 +1759,7 @@ importers:
         version: 1.0.2
       '@vocab/vite':
         specifier: 'catalog:'
-        version: 1.0.8(supports-color@8.1.1)(vite@8.3.5)
+        version: 1.1.0(supports-color@8.1.1)(vite@8.3.5)
       '@vocab/webpack':
         specifier: ^1.2.9
         version: 1.2.27(supports-color@8.1.1)(webpack@5.112.2)
@@ -6396,8 +6427,8 @@ packages:
     peerDependencies:
       react: '>=16.3.0'
 
-  '@vocab/vite@1.0.8':
-    resolution: {integrity: sha512-EXc0JvCqZxQdboOw2ZijbgbXw4FfBFY0aFr9d5nogqo5GBH28VPjcse3valPCpWbjNGM85RwzHzSS2z9N5ba4Q==}
+  '@vocab/vite@1.1.0':
+    resolution: {integrity: sha512-AlWmL3ncxVA4hkrdfK79OcoRMH0h5ixtWwhxWXo9Hri8IfgPeinIHrTFU/j/vq0dHgfi2LLlGQH+CWYbntRcvQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       vite: ^6.0.0 || ^7.0.0 || ^8.0.0
@@ -6820,7 +6851,6 @@ packages:
 
   ansi-html-community@0.0.8:
     resolution: {integrity: sha512-1APHAyr3+PCamwNw3bXCPp4HFLONZt/yIH0sZp0/469KWNTEy+qN5jQ3GVX6DMZ1UXAi34yVwtTeaG/HpBuuzw==}
-    engines: {'0': node >= 0.8.0}
     hasBin: true
 
   ansi-regex@5.0.1:
@@ -8138,9 +8168,6 @@ packages:
 
   extendable-error@0.1.7:
     resolution: {integrity: sha512-UOiS2in6/Q0FK0R0q6UY9vYpQ21mr/Qn1KOnte7vsACuNJf514WvCCUHSRCPcgjPT2bAhNIJdlE6bVap1GKmeg==}
-
-  fake-dep@file:packages/rolldown-plugin-unassert/tests/fake-dep:
-    resolution: {directory: packages/rolldown-plugin-unassert/tests/fake-dep, type: directory}
 
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
@@ -10048,6 +10075,9 @@ packages:
 
   outdent@0.5.0:
     resolution: {integrity: sha512-/jHxFIzoMXdqPzTaCpFzAAWhpkSjZPF4Vsn6jAfNpmbH/ymsmd7Qc6VE9BGn0L6YMj6uwpQLxCECpus4ukKS9Q==}
+
+  outvariant@1.4.3:
+    resolution: {integrity: sha512-+Sl2UErvtsoajRDKCE5/dBz4DIvHXQQnAxtQTF04OJxY0+DyZXSo5P5Bb7XYWOh81syohlYL24hbDwxedPUJCA==}
 
   own-keys@1.0.2:
     resolution: {integrity: sha512-19YVAg7T+WTrxggPukVq7DjTv6+PJ867TmhCvBsYwmbFCsZd344rq2Ld1p0wo8f8Qrrhgp82c6FJRqdXWtSEhg==}
@@ -12126,12 +12156,15 @@ packages:
 
   yuku-ast@0.8.7:
     resolution: {integrity: sha512-h6+4bDfyootiMB9vckk5uKo5r5j0GHrkr17FQTDNfEsFT3DWlN9uu1HJwQwc64pgmLCI945fWM3lbTIqxjT3GQ==}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   yuku-codegen@0.8.7:
     resolution: {integrity: sha512-adwDZSh8oVDzhE6Du9PwVWxcOxeV0e2EVhUuMKWfhSY4wkrDq9eqixlxFF3l/XGUV1E7UFzhpz9393MUumkyNw==}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   yuku-parser@0.8.7:
     resolution: {integrity: sha512-vRD9nwt4L3aYpxNqeSC4WqLv58xrXef0Ong1Mc45CTXTIpvLafx7JO05sczmQZwdLEZvywrLOGdNC5+Rp5N1BQ==}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   zen-observable-ts@1.2.5:
     resolution: {integrity: sha512-QZWQekv6iB72Naeake9hS1KxHlotfRpe+WGNbNx5/ta+R3DNjVO2bswf63gXlWDcs+EMd7XY8HfVQyP1X6T4Zg==}
@@ -16613,7 +16646,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vocab/vite@1.0.8(supports-color@8.1.1)(vite@8.3.5)':
+  '@vocab/vite@1.1.0(supports-color@8.1.1)(vite@8.3.5)':
     dependencies:
       '@vocab/core': 1.9.0(supports-color@8.1.1)
       cjs-module-lexer: 2.3.0
@@ -18538,10 +18571,6 @@ snapshots:
   extend@3.0.2: {}
 
   extendable-error@0.1.7: {}
-
-  fake-dep@file:packages/rolldown-plugin-unassert/tests/fake-dep:
-    dependencies:
-      assert: 2.1.0
 
   fast-deep-equal@3.1.3: {}
 
@@ -20985,6 +21014,8 @@ snapshots:
       string-width: 8.3.0
 
   outdent@0.5.0: {}
+
+  outvariant@1.4.3: {}
 
   own-keys@1.0.2:
     dependencies:

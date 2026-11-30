@@ -4,6 +4,7 @@ import { assertPathAliasImports } from '../../../utils/pathAliasImports.js';
 import type { SkuContext } from '../../../context/createSkuContext.js';
 import { runJestTests } from './jest-test-handler.js';
 import { vitestHandler } from './vitest-test-handler.js';
+import { banner } from '@sku-private/utils/console';
 
 export const testAction = async (
   {
@@ -22,5 +23,9 @@ export const testAction = async (
     return;
   }
 
-  runJestTests({ args });
+  banner('caution', 'Jest test runner is deprecated', [
+    'The Jest test runner is deprecated and will be removed in the next major version of Sku. Please migrate to Vitest.',
+    'https://seek-oss.github.io/sku/vitest',
+  ]);
+  await runJestTests({ args });
 };

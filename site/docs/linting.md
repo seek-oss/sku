@@ -29,4 +29,31 @@ Run `sku format` after you upgrade `sku`.
 
 Add paths to the `.prettierignore` file to exclude files from formatting.
 
+## Path alias imports
+
+When you configure the [`pathAliases`] sku option, sku mirrors the aliases to your `package.json#imports` field so Node resolves them natively.
+
+`sku lint` fails when `package.json#imports` is out of sync with `pathAliases`, reporting the drift without modifying the file.
+`sku format` fixes the drift by rewriting `package.json#imports` to match `pathAliases`, removing the field when no aliases are configured.
+
+Commands that resolve `#` imports at runtime will fail when out of sync with `pathAliases` and direct you to run `sku format`.
+
+## Dependency issues
+
+`sku lint` warns when `react`, `react-dom`, `braid-design-system`, `@vanilla-extract/css` or one of your [`compilePackages`] resolves to more than one version in your dependency graph.
+It also warns when `react` and `react-dom` are not installed with matching versions, and when a peer dependency between these packages resolves outside its range.
+Each warning shows how each copy got into your dependencies, and the command to investigate it, such as `pnpm why -r`.
+
+These warnings never make `sku lint` fail, and they only appear when you run `sku lint` without file paths.
+
+To turn them off, set `skuSkipValidatePeerDeps` in your `package.json`:
+
+```json
+{
+  "skuSkipValidatePeerDeps": true
+}
+```
+
 [`eslintIgnore`]: ./configuration#eslintignore
+[`pathAliases`]: ./configuration#pathaliases
+[`compilePackages`]: ./configuration#compilepackages

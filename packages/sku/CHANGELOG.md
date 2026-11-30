@@ -1,5 +1,212 @@
 # sku
 
+## 16.7.0
+
+### Minor Changes
+
+- Managed Data Mode SSR: Add a `csp` option with peer `enforced` and `reportOnly` policies that can each extend individual CSP directives ([#1755](https://github.com/seek-oss/sku/pull/1755))
+
+  Each policy is `true` (sku's directives with nothing extra) or an object with `extraSources` and `reportTo`.
+  Leave a policy out to turn it off.
+  The policies don't inherit from each other.
+
+  `extraSources` is a map from directive name to extra sources.
+  The supported directives are `script-src`, `style-src`, `img-src`, `font-src`, `connect-src`, `frame-src`, `media-src`, `worker-src`, `manifest-src` and `form-action`.
+  A supported directive that sku doesn't emit by default is emitted as `'self'` plus the configured sources.
+
+  `reportTo` is a URL.
+  sku names the reporting endpoints `csp` and `csp-report-only`.
+
+  **EXAMPLE USAGE**:
+
+  ```ts
+  export default {
+    bundler: 'vite',
+    buildType: 'ssr',
+    csp: {
+      enforced: {
+        extraSources: {
+          'connect-src': ['https://browser-intake-datadoghq.com'],
+        },
+        reportTo: 'https://csp.example.com/report',
+      },
+    },
+  } satisfies SkuConfig;
+  ```
+
+  **BREAKING CHANGE (experimental SSR only)**:
+
+  The flat `csp*` options are no longer supported with `buildType: 'ssr'` and fail config validation.
+  Move each one to its `csp` replacement:
+
+  | Flat option                        | `csp` replacement                           |
+  | ---------------------------------- | ------------------------------------------- |
+  | `cspEnabled: true`                 | `csp.enforced`                              |
+  | `cspExtraScriptSrcHosts`           | `csp.enforced.extraSources['script-src']`   |
+  | `cspReportTo`                      | `csp.enforced.reportTo`                     |
+  | `cspReportOnlyEnabled: true`       | `csp.reportOnly`                            |
+  | `cspReportOnlyExtraScriptSrcHosts` | `csp.reportOnly.extraSources['script-src']` |
+  | `cspReportOnlyReportTo`            | `csp.reportOnly.reportTo`                   |
+  | `cspDelivery`                      | Remove it. SSR always uses headers          |
+
+  `reportTo` only accepts a URL.
+  Replace an endpoint name or an `[endpoint, url]` tuple with its URL.
+
+  The report-only policy no longer defaults to the enforced policy's script hosts and `reportTo`.
+  If you relied on that, set the same values on both policies:
+
+  ```diff
+  +const policy = {
+  +  extraSources: { 'script-src': ['https://cdn.example.com'] },
+  +  reportTo: 'https://csp.example.com/report',
+  +};
+  +
+   export default {
+     bundler: 'vite',
+     buildType: 'ssr',
+  -  cspEnabled: true,
+  -  cspExtraScriptSrcHosts: ['https://cdn.example.com'],
+  -  cspReportTo: 'https://csp.example.com/report',
+  -  cspReportOnlyEnabled: true,
+  +  csp: { enforced: policy, reportOnly: policy },
+   } satisfies SkuConfig;
+  ```
+
+  Static and webpack apps keep using the flat options, and fail config validation if they set `csp`.
+
+- `sku lint`: Warn about duplicate and mismatched package versions ([#1758](https://github.com/seek-oss/sku/pull/1758))
+
+  Lint now checks `react`, `react-dom`, `braid-design-system`, `@vanilla-extract/css` and your compile packages for duplicate and mismatched versions.
+  The warnings never fail lint and can be turned off completely with `skuSkipValidatePeerDeps` in `package.json`.
+
+  This replaces the duplicate package warnings in `sku start`, `sku build` and `sku serve`, which didn't run with pnpm.
+  The new check works with pnpm, npm and yarn.
+
+- Vite SSR: `sku build` bundles dependencies into `dist/server`, so the production server starts with `node server.mjs` without `node_modules` ([#1753](https://github.com/seek-oss/sku/pull/1753))
+
+  The server entry is now `dist/server/server.mjs` (previously `dist/server/server.js`), and its chunks use the `.chunk.mjs` extension, so Node always loads them as ES modules regardless of any `package.json` they are deployed under.
+  Update any deploy or start scripts that run `node dist/server/server.js`.
+
+### Patch Changes
+
+- Fix more cases where Vanilla Extract packages are missing from the server build ([#1758](https://github.com/seek-oss/sku/pull/1758))
+
+  When sku chooses which dependencies to bundle, it now includes packages whose `exports` field leaves out `./package.json`.
+
+- Fix `pnpm-plugin-sku` being reported as missing when the app is not at the workspace root ([#1757](https://github.com/seek-oss/sku/pull/1757))
+
+  The check now runs from the workspace root, so it behaves the same on pnpm 11 and pnpm 12.
+
+- Fix rare cases where Vanilla Extract packages are missing from the server build ([#1737](https://github.com/seek-oss/sku/pull/1737))
+
+- Managed Data Mode SSR: Run the language chunk and route modules before hydrating in production ([#1756](https://github.com/seek-oss/sku/pull/1756))
+
+  Previously the production client only preloaded the Vocab language chunk and never ran it, so translated pages hydrated without their messages and threw React error #418.
+  The client now imports every module the server rendered the page with before calling `hydrateRoot`.
+
+- Vite: Strip `assert` and `invariant` calls from dependencies in production builds ([#1759](https://github.com/seek-oss/sku/pull/1759))
+
+  Previously, assertions were only removed from your own code, which could leave them in the bundle for packages like `braid-design-system`. This now matches the webpack behaviour.
+
+## 16.6.1
+
+### Patch Changes
+
+- `start`: Bind the Vite dev server explicitly to IPv4 due to lack of IPv6 support in some CI environments ([#1749](https://github.com/seek-oss/sku/pull/1749))
+
+- `vite`: Ignore `.pnpm-store` from being watched during `sku start` ([#1749](https://github.com/seek-oss/sku/pull/1749))
+
+## 16.6.0
+
+### Minor Changes
+
+- Add `distSubfolders` option ([#1742](https://github.com/seek-oss/sku/pull/1742))
+
+  When set to `true`, build output is split into a subfolder per intended use, instead of writing everything to the root of `dist`:
+
+  - Static apps (Vite or webpack): `sku build` writes HTML documents to `dist/rendered` and every other file (including files from `public`) to `dist/client`.
+  - Webpack SSR apps: `sku build-ssr` writes client assets (including files from `public`) to `dist/client` and the server bundle to `dist/server`.
+
+  `sku serve` serves both the default and subfolder static layouts.
+
+  The option is rejected with `buildType: 'ssr'`, whose output is already split into `dist/client` and `dist/server`.
+  When it is enabled, `public` must not contain `.html` files.
+
+  This option defaults to `false`, and will default to `true` in a future major release.
+
+  `client`, `rendered` and `server` are now reserved and can't be used as `environments` names, regardless of whether the option is enabled.
+
+### Patch Changes
+
+- Fix rolldown `codeSplitting` warning ([#1746](https://github.com/seek-oss/sku/pull/1746))
+
+- `sku lint`: Exclude sku's generated output from TypeScript type checking ([#1744](https://github.com/seek-oss/sku/pull/1744))
+
+  The generated `tsconfig.json` now excludes the build `target` directory, `coverage` and `report`.
+
+- Updated dependencies [[`abd8fc6`](https://github.com/seek-oss/sku/commit/abd8fc66510267f05b644ecbf2e0a88d9f93812c)]:
+  - @sku-lib/vite@2.0.4
+
+## 16.5.0
+
+### Minor Changes
+
+- Add support for Vitest v5 ([#1739](https://github.com/seek-oss/sku/pull/1739))
+
+### Patch Changes
+
+- `setup-hosts`: Append missing entries to the hosts file instead of rewriting it ([#1734](https://github.com/seek-oss/sku/pull/1734))
+
+  `setup-hosts` no longer changes existing lines in the hosts file, including comments and whitespace. It also warns when the hosts file already maps a host to a different IP address, because that entry may take precedence.
+
+  sku no longer depends on `hostile`.
+
+## 16.4.0
+
+### Minor Changes
+
+- `pathAliases` syncing has moved to `sku format`, and `sku lint` fails when out of sync. ([#1733](https://github.com/seek-oss/sku/pull/1733))
+
+  Sku previously forced syncing of `package.json#imports` on install and before every command, but now only runs on `sku format` (to sync) and `sku lint` (to check).
+
+  Commands that resolve `#` imports run the lint check so missed entries are detected, rather than silently modifying the file.
+
+  Since syncing was forced previously on every command, no breaking changes are expected.
+
+- Remove the `postinstall` hook ([#1729](https://github.com/seek-oss/sku/pull/1729))
+
+  Sku no longer runs a script at install time. Generated project files (`tsconfig.json`, `eslint.config.mjs`, `.prettierrc`, etc.) are no longer created during `install` and instead are written by running any sku command or by running `sku configure` explicitly.
+
+  The `skuSkipPostInstall`/`skuSkipPostinstall` package.json fields are no longer read and can be removed from projects. `skuSkipConfigure` is unaffected.
+
+## 16.3.0
+
+### Minor Changes
+
+- Managed Data Mode root layouts now need to render the full `<html>`, `<head>`, and `<body>`, not just inside the `<body>`. Allowing it to render into any part of document. ([#1720](https://github.com/seek-oss/sku/pull/1720))
+
+- Add `entrySideEffects` so apps can import isomorphic modules (such as Braid reset) before any consumer module. ([#1717](https://github.com/seek-oss/sku/pull/1717))
+
+- Webpack SSR: Pass the listening server and port to `onStart` ([#1730](https://github.com/seek-oss/sku/pull/1730))
+
+  `onStart` still receives the Express app as its first argument. A new second argument carries `{ httpServer, port }`, so apps can set keep-alive timeouts and close the server on shutdown.
+
+  ```tsx
+  import type { Server } from 'sku';
+
+  export default (): Server => ({
+    renderCallback,
+    onStart: (app, { httpServer, port }) => {
+      httpServer.keepAliveTimeout = 20_000;
+      process.on('SIGTERM', () => {
+        httpServer.close(() => process.exit(0));
+      });
+    },
+  });
+  ```
+
+  See the [Webpack SSR](https://seek-oss.github.io/sku/ssr/webpack-ssr) docs for more details.
+
 ## 16.2.0
 
 ### Minor Changes

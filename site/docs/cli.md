@@ -156,6 +156,8 @@ You can also run it if you still want explicit `.localhost` entries.
 sudo sku setup-hosts
 ```
 
+On Windows, run `sku setup-hosts` without `sudo` from a terminal opened with "Run as administrator".
+
 [`hosts`]: ./configuration.md#hosts
 
 ### `configure`
@@ -171,7 +173,6 @@ sku configure
 #### Opt-outs
 
 - Set `"skuSkipConfigure": true` in `package.json` to skip configuration during regular sku commands.
-- Set `"skuSkipPostInstall": true` in `package.json` to skip configuration during `postinstall`.
 - Invoking `sku configure` directly always runs the configuration step, even if `skuSkipConfigure` is enabled.
 
 #### `pnpm-workspace.yaml` synchronization

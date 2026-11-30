@@ -1,7 +1,7 @@
 {
   "extends": "@tsconfig/node24/tsconfig.json",
   "compilerOptions": {
-    "module": "node18",
+    "module": "node20",
     "allowImportingTsExtensions": true,
     "allowJs": true,
     "jsx": "react-jsx",
@@ -17,14 +17,24 @@
     "node_modules",
     "fixtures",
     // exclude any reference projects so we don't type-check them twice
-    "packages"
+    "packages",
+    "private/utils",
+    "private/tsdown",
+    "private/test-utils",
+    "private/testing-library"
   ],
   "references": [
+    { "path": "./private/utils" },
+    { "path": "./private/tsdown" },
+    { "path": "./private/test-utils" },
+    { "path": "./private/testing-library" },
     { "path": "./packages/sku" },
     { "path": "./packages/codemod" },
     { "path": "./packages/create" },
     { "path": "./packages/vite" },
     { "path": "./packages/pnpm-plugin" },
-    { "path": "./packages/babel-plugin-display-name" }
+    { "path": "./packages/babel-plugin-display-name" },
+    { "path": "./packages/rolldown-plugin-display-name" },
+    { "path": "./packages/rolldown-plugin-unassert" }
   ]
 }

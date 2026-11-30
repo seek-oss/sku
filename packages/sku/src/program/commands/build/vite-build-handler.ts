@@ -1,8 +1,6 @@
 import type { SkuContext } from '../../../context/createSkuContext.js';
-import {
-  configureProject,
-  validatePeerDeps,
-} from '../../../utils/configure.js';
+import { configureProject } from '../../../utils/configure.js';
+import { assertPathAliasImports } from '../../../utils/pathAliasImports.js';
 import { runVocabCompile } from '../../../services/vocab/runVocab.js';
 import { performance } from 'node:perf_hooks';
 import provider from '../../../services/telemetry/index.js';
@@ -21,8 +19,7 @@ export const viteBuildHandler = async ({
 
   const { cspEnabled } = skuContext;
   await configureProject(skuContext);
-  validatePeerDeps(skuContext);
-
+  await assertPathAliasImports(skuContext.pathAliases);
   try {
     await runVocabCompile(skuContext);
 

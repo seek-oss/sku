@@ -1,13 +1,11 @@
 import type { StatsChoices } from '../../options/stats.option.js';
 import type { SkuContext } from '../../../context/createSkuContext.js';
 import type { Command } from 'commander';
-import {
-  configureProject,
-  validatePeerDeps,
-} from '../../../utils/configure.js';
+import { configureProject } from '../../../utils/configure.js';
 import { watchVocabCompile } from '../../../services/vocab/runVocab.js';
-import { checkHosts, withHostile } from '../../../context/hosts.js';
+import { checkHosts } from '../../../context/hosts.js';
 import { validatePolyfills } from '../../../utils/polyfillWarnings.js';
+import { assertPathAliasImports } from '../../../utils/pathAliasImports.js';
 import { resolveEnvironment } from '../../../context/resolveEnvironment.js';
 import { accent } from '@sku-private/utils/console';
 
@@ -29,13 +27,14 @@ export const startAction = async (
     skuContext,
   });
 
+  await assertPathAliasImports(skuContext.pathAliases);
+
   await Promise.all([
     configureProject(skuContext),
     watchVocabCompile(skuContext),
   ]);
 
-  withHostile(checkHosts)(skuContext);
-  validatePeerDeps(skuContext);
+  await checkHosts(skuContext);
   validatePolyfills(skuContext.polyfills);
 
   if (skuContext.bundler === 'vite') {

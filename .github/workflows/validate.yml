@@ -9,7 +9,7 @@ jobs:
     outputs:
       should_skip: ${{ steps.skip_check.outputs.should_skip }}
     steps:
-      - uses: fkirc/skip-duplicate-actions@f75f66ce1886f00957d99748a42c724f4330bdcf # v5
+      - uses: fkirc/skip-duplicate-actions@b974a9395958c231af965b70070979a577efa578 # v5.3.2
         id: skip_check
         with:
           concurrent_skipping: same_content_newer
@@ -17,11 +17,45 @@ jobs:
           # We want to skip only concurrent runs. Subsequent runs/retries should be allowed.
           skip_after_successful_duplicate: false
 
-  test:
-    name: Lint & Test
+  lint:
+    name: Lint
     needs: skip_check
     if: needs.skip_check.outputs.should_skip != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out Repo
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          cache: pnpm
+          node-version-file: package.json
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Sku
+        run: pnpm build
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build docs
+        run: pnpm build:docs
+
+  test:
+    name: Test (${{ matrix.shard }}/2)
+    needs: skip_check
+    if: needs.skip_check.outputs.should_skip != 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     env:
       CI: true
     timeout-minutes: 30
@@ -44,25 +78,12 @@ jobs:
       - name: Build Sku
         run: pnpm build
 
-      - name: Cache babel-loader
-        id: babel-loader-cache
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: 'fixtures/*/node_modules/.cache/babel-loader'
-          key: babel-loader-${{ runner.os }}-${{ hashFiles('./pnpm-lock.yaml') }}
-
       - name: Set up hosts
         # Couldn't get `sudo pnpm setup-test-hosts` to work
         run: sudo -E ${{ steps.pnpm-setup.outputs.bin_dest }}/pnpm setup-test-hosts
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Build docs
-        run: pnpm build:docs
 
       - name: Install Playwright Browsers
         run: pnpm exec playwright install chromium --with-deps --no-shell
 
       - name: Test
-        run: aa-exec --profile=chrome pnpm run test
+        run: aa-exec --profile=chrome pnpm run test --shard=${{ matrix.shard }}/2

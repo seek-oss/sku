@@ -13,5 +13,10 @@
     "./tsdown.config.ts",
     "./package.json"
   ],
-  "exclude": ["**/@loadable"]
+  "exclude": ["**/@loadable"],
+  "references": [
+    { "path": "../../private/utils" },
+    { "path": "../rolldown-plugin-unassert" },
+    { "path": "../../private/tsdown" }
+  ]
 }

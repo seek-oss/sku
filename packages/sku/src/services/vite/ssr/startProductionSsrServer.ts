@@ -13,15 +13,22 @@ import {
   type RenderFunction,
   type SsrServerResult,
 } from './ssrServerShared.js';
-import type { RenderAssets, SkuMiddleware, SkuOnListen } from './types.js';
+import type {
+  RenderAssets,
+  SkuMiddleware,
+  SkuOnListen,
+  SkuOnShutdown,
+} from './types.js';
 
 export const startProductionSsrServer = async ({
   middleware,
   onListen,
+  onShutdown,
   render,
 }: {
   middleware?: SkuMiddleware;
   onListen?: SkuOnListen;
+  onShutdown?: SkuOnShutdown;
   render: RenderFunction;
 }): Promise<SsrServerResult> => {
   const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -45,23 +52,24 @@ export const startProductionSsrServer = async ({
     ? siblingClientDirectory
     : undefined;
 
-  const csp = __SKU_CSP__;
+  const csp = __SKU_SSR_CSP__;
 
   return listen({
     port: Number(process.env.PORT) || Number(__SKU_DEFAULT_SERVER_PORT__),
     publicPath,
     middleware,
     onListen,
+    onShutdown,
     expressTrustProxy: __SKU_EXPRESS_TRUST_PROXY__,
     render,
     assets,
     clientDirectory,
     manifest: { manifest, publicPath, entry },
     cspEnabled: csp.enabled,
-    cspExtraScriptSrcHosts: csp.extraHosts,
+    cspExtraSources: csp.extraSources,
     cspReportTo: csp.reportTo,
-    cspReportOnlyEnabled: csp.reportOnlyEnabled ?? false,
-    cspReportOnlyExtraScriptSrcHosts: csp.reportOnlyExtraHosts ?? [],
+    cspReportOnlyEnabled: csp.reportOnlyEnabled,
+    cspReportOnlyExtraSources: csp.reportOnlyExtraSources,
     cspReportOnlyReportTo: csp.reportOnlyReportTo,
   });
 };

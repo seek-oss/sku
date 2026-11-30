@@ -12,7 +12,7 @@ type BabelConfigOptions = {
   hot?: boolean;
 };
 
-export type SkuBabelConfig = {
+type SkuBabelConfig = {
   babelrc: boolean;
   sourceType: 'unambiguous' | 'module';
   cacheDirectory?: boolean;
@@ -72,7 +72,7 @@ export default ({
         require.resolve('babel-plugin-unassert'),
         {
           variables: ['assert', 'invariant'],
-          modules: ['assert', 'node:assert', 'tiny-invariant'],
+          modules: ['assert', 'node:assert', 'tiny-invariant', 'outvariant'],
         },
       ]);
     }

@@ -2,6 +2,7 @@ import { configureProject } from '../../../utils/configure.js';
 import { fix as esLintFix } from '../../../services/eslint/runESLint.js';
 import { write as prettierWrite } from '../../../services/prettier.js';
 import { pnpmWorkspaceSync } from '../../../services/pnpmWorkspace.js';
+import { syncPathAliasImports } from '../../../utils/pathAliasImports.js';
 import type { SkuContext } from '../../../context/createSkuContext.js';
 import { accentLight, critical } from '@sku-private/utils/console';
 import { type LintCheck, runLintChecks } from '../../../utils/runLintChecks.js';
@@ -20,6 +21,10 @@ export const formatAction = async (
       name: 'pnpm workspace',
       run: pnpmWorkspaceSync,
       skip: skuContext.managedWorkspace === false,
+    },
+    {
+      name: 'Path alias imports',
+      run: () => syncPathAliasImports(skuContext.pathAliases),
     },
     {
       name: 'ESLint',

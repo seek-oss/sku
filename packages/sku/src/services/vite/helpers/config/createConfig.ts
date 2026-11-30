@@ -5,6 +5,8 @@ import { vitePluginVocab } from '@vocab/vite';
 import { cjsInterop } from 'vite-plugin-cjs-interop';
 import react from '@vitejs/plugin-react';
 import babel from '@rolldown/plugin-babel';
+import { displayName } from '@sku-lib/rolldown-plugin-display-name';
+import { unassert } from '@sku-lib/rolldown-plugin-unassert';
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import { getVocabConfig } from '../../../vocab/config.js';
 import { skuPlugin } from '../../skuPlugin.js';
@@ -28,20 +30,7 @@ export const createConfig = (
   const prodBabelPlugins: Array<string | [string, object]> = [
     require.resolve('babel-plugin-transform-react-remove-prop-types'),
     require.resolve('@babel/plugin-transform-react-constant-elements'),
-    [
-      require.resolve('babel-plugin-unassert'),
-      {
-        variables: ['assert', 'invariant'],
-        modules: ['assert', 'node:assert', 'tiny-invariant'],
-      },
-    ],
   ];
-
-  if (skuContext.displayNamesProd) {
-    prodBabelPlugins.push(
-      require.resolve('@sku-lib/babel-plugin-display-name'),
-    );
-  }
 
   return {
     plugins: [
@@ -62,7 +51,13 @@ export const createConfig = (
         dependencies: skuContext.buildCjsInteropDependencies,
         apply: 'build',
       }),
+      isProductionBuild && skuContext.displayNamesProd && displayName(),
       react(),
+      isProductionBuild &&
+        unassert({
+          variables: ['assert', 'invariant'],
+          modules: ['assert', 'node:assert', 'tiny-invariant', 'outvariant'],
+        }),
       babel({
         // turn this on for react-compiler support
         // presets: [reactCompilerPreset()],
@@ -70,6 +65,10 @@ export const createConfig = (
           require.resolve('babel-plugin-macros'),
           ...(isProductionBuild ? prodBabelPlugins : []),
         ],
+        // Babel plugins currently only run on source code. Webpack runs then on all of
+        // `node_modules`, significantly impacting build performance.
+        // Running the remaining Babel plugins on all deps isn't that crucial for apps, and the plan
+        // is to eventually remove/replace all babel plugins with more performant alternatives.
       }),
       vanillaExtractPlugin({
         unstable_pluginFilter: ({ name }) =>

@@ -87,14 +87,3 @@ jobs:
 
       - name: Test
         run: aa-exec --profile=chrome pnpm run test --shard=${{ matrix.shard }}/2
-
-  # Aggregate the results of the test jobs so we can point branch protections at a single job
-  test_result:
-    name: Test
-    needs: [skip_check, test]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check test shards
-        if: needs.test.result != 'success' && needs.skip_check.outputs.should_skip != 'true'
-        run: exit 1

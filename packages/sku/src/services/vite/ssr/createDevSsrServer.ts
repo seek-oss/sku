@@ -184,7 +184,8 @@ export const createDevSsrServer = async ({
     throw error;
   }
 
-  bindProbeDrainSignals(markDraining);
+  const unbindProbeDrainSignals = bindProbeDrainSignals(markDraining);
+  httpServer.once('close', unbindProbeDrainSignals);
   markReady();
 
   // Parity with static middlewarePlugin.configureServer: mark when ready to load.

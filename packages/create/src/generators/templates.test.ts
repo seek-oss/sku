@@ -13,7 +13,7 @@ describe('createTemplateData', () => {
     vi.clearAllMocks();
   });
 
-  it('should create template data for vite template', ({ expect }) => {
+  it('should create template data', ({ expect }) => {
     const result = createTemplateData('my-vite-app');
 
     expect(result).toMatchInlineSnapshot(`

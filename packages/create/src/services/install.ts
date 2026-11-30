@@ -11,7 +11,7 @@ const DEPENDENCIES = [
 
 const VITE_SSR_DEPENDENCIES = ['react-router@^8'];
 
-const COMMON_DEV_DEPENDENCIES = [
+const DEV_DEPENDENCIES = [
   '@vanilla-extract/css',
   '@types/react',
   '@types/react-dom',
@@ -39,7 +39,7 @@ export const installDependencies = async (
     deps.push(...VITE_SSR_DEPENDENCIES);
   }
   const devDeps = [
-    ...COMMON_DEV_DEPENDENCIES,
+    ...DEV_DEPENDENCIES,
     // Internal/test-only: install sku from a caller-supplied specifier (e.g. packed tarball).
     process.env.SKU_CREATE_SKU_SPECIFIER ?? 'sku',
   ];

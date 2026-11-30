@@ -3,7 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "sku test"
+    "test": "sku test",
+    "test:vite": "sku test --config sku.config.vitest.ts"
+  },
+  "dependencies": {
+    "@apollo/client": "^3.14.0",
+    "@sku-private/3rd-party-cjs-interop-dep": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
     "@testing-library/dom": "catalog:",
@@ -13,12 +20,6 @@
     "@types/react": "catalog:",
     "sku": "workspace:*",
     "vitest": "catalog:"
-  },
-  "dependencies": {
-    "@sku-private/3rd-party-cjs-interop-dep": "workspace:*",
-    "@apollo/client": "^3.14.0",
-    "react": "catalog:",
-    "react-dom": "catalog:"
   },
   "skuSkipValidatePeerDeps": true
 }

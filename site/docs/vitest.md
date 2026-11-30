@@ -6,7 +6,7 @@ It integrates with the Vite ecosystem.
 It has a similar API to Jest.
 
 These features make Vitest a replacement for Jest in `sku` applications, especially given [Jest's current limitations with ESM].
-Sku supports Vitest as an alternative to Jest since v15.
+Sku supports Vitest as an alternative to Jest since v15, and deprecated the Jest test runner in 16.8.0. It will remove the Jest test runner in the next major version.
 
 **We recommend using vitest with the vite bundler and in an ESM project.**
 These are not requirements.

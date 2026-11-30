@@ -795,12 +795,13 @@ describe('production server shutdown', () => {
     for (const server of servers.splice(0)) {
       await closeServer(server);
     }
-    if (
-      process.listenerCount('SIGTERM') !== 0 ||
-      process.listenerCount('SIGINT') !== 0
-    ) {
+    const sigtermCount = process.listenerCount('SIGTERM');
+    const sigintCount = process.listenerCount('SIGINT');
+    if (sigtermCount !== 0 || sigintCount !== 0) {
+      process.removeAllListeners('SIGTERM');
+      process.removeAllListeners('SIGINT');
       throw new Error(
-        `Signal listeners leaked: SIGTERM ${process.listenerCount('SIGTERM')}, SIGINT ${process.listenerCount('SIGINT')}`,
+        `Signal listeners leaked: SIGTERM ${sigtermCount}, SIGINT ${sigintCount}`,
       );
     }
   });
@@ -829,9 +830,15 @@ describe('production server shutdown', () => {
     function dependencyListener() {}
     process.on('SIGTERM', dependencyListener);
     try {
-      await expect(startServer()).rejects.toThrowErrorMatchingInlineSnapshot(
-        `[Error: Found 1 SIGTERM listener: dependencyListener. A dependency can register a SIGTERM listener. Move shutdown work to onShutdown. For a dependency's listener, turn off its signal handling in onListen with the dependency's own option or function, and call its shutdown from onShutdown. If it has no such option or function, call process.removeAllListeners('SIGTERM') in onListen instead.]`,
-      );
+      await expect(startServer()).rejects.toThrowErrorMatchingInlineSnapshot(`
+        [Error: Found 1 SIGTERM listener: dependencyListener. sku handles SIGTERM for graceful shutdown, so existing listeners are not allowed.
+
+        - Your app: remove the SIGTERM listener and move shutdown work to onShutdown.
+        - A dependency: disable its signal handling (via its option or API) and call its shutdown from onShutdown.
+        - Fallback: if the dependency has no way to disable it, call process.removeAllListeners('SIGTERM') in onListen.
+
+        See https://seek-oss.github.io/sku/ssr/entries#onshutdown]
+      `);
     } finally {
       process.removeListener('SIGTERM', dependencyListener);
     }
@@ -994,8 +1001,8 @@ describe('production server shutdown', () => {
     httpServer: net.Server,
     requestPath: string,
   ) => {
-    const accepted = new Promise<void>((resolve) => {
-      httpServer.once('connection', () => resolve());
+    const accepted = new Promise<Socket>((resolve) => {
+      httpServer.once('connection', (serverSocket) => resolve(serverSocket));
     });
     const socket = net.connect({ host: '127.0.0.1', port: portOf(httpServer) });
     socket.on('error', () => {});
@@ -1003,8 +1010,15 @@ describe('production server shutdown', () => {
     socket.on('data', (chunk: Buffer) => {
       response += chunk.toString();
     });
-    await accepted;
+    const serverSocket = await accepted;
+    // Wait until the server has received the first bytes of the request; Node 26
+    // treats an accepted socket with no bytes yet as idle and closes it on
+    // httpServer.close().
+    const received = new Promise<void>((resolve) => {
+      serverSocket.once('data', () => resolve());
+    });
     socket.write(`GET ${requestPath} HTTP/1.1\r\nHost: localhost\r\n`);
+    await received;
 
     return async () => {
       const closed = closedWithin(socket);

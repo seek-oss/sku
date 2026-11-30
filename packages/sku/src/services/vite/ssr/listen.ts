@@ -4,6 +4,7 @@ import {
   createServer as createHttpServer,
 } from 'node:http';
 import type { Server as HttpsServer } from 'node:https';
+import dedent from 'dedent';
 import express, { type Express, type RequestHandler } from 'express';
 import type { CspExtraSources, ReportingEndpoint } from '../../../utils/csp.js';
 import {
@@ -107,7 +108,15 @@ export const assertNoExistingSigtermListeners = (
   const noun = listeners.length === 1 ? 'listener' : 'listeners';
 
   throw new Error(
-    `Found ${listeners.length} SIGTERM ${noun}${named}. A dependency can register a SIGTERM listener. Move shutdown work to onShutdown. For a dependency's listener, turn off its signal handling in onListen with the dependency's own option or function, and call its shutdown from onShutdown. If it has no such option or function, call process.removeAllListeners('SIGTERM') in onListen instead.`,
+    dedent`
+      Found ${listeners.length} SIGTERM ${noun}${named}. sku handles SIGTERM for graceful shutdown, so existing listeners are not allowed.
+
+      - Your app: remove the SIGTERM listener and move shutdown work to onShutdown.
+      - A dependency: disable its signal handling (via its option or API) and call its shutdown from onShutdown.
+      - Fallback: if the dependency has no way to disable it, call process.removeAllListeners('SIGTERM') in onListen.
+
+      See https://seek-oss.github.io/sku/ssr/entries#onshutdown
+    `,
   );
 };
 

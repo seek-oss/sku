@@ -1,10 +1,6 @@
 import MagicString, { type SourceMap } from 'magic-string';
-import {
-  parseSync,
-  rawTransferSupported,
-  visitorKeys,
-  type ParserOptions,
-} from 'oxc-parser';
+import { parse } from '@sku-lib/oxc-raw-transfer';
+import { visitorKeys, type ParserOptions } from 'oxc-parser';
 
 export type AllowedCallees = Record<string, string[]>;
 
@@ -42,6 +38,7 @@ export interface TransformOptions {
    * Use the experimental raw transfer of oxc-parser to build the AST.
    * Raw transfer is much faster.
    * The plugin ignores this option if the runtime does not support raw transfer.
+   * The plugin also does not use raw transfer if the OS cannot allocate the 6 GiB of virtual memory that it needs.
    * @default true
    */
   rawTransfer?: boolean;
@@ -315,9 +312,6 @@ function collectImportBindings(program: Node): Map<string, ImportBinding> {
   return bindings;
 }
 
-// Raw transfer skips the JSON round trip when building the JS AST. It's experimental and untyped.
-const isRawTransferSupported = rawTransferSupported();
-
 const visitorKeysByType = visitorKeys as Record<
   string,
   readonly string[] | undefined
@@ -357,15 +351,16 @@ export function transform(
   const language =
     transformOptions.language === 'js' ? 'jsx' : transformOptions.language;
 
-  const result = parseSync(filename, code, {
-    lang: language,
-    sourceType: transformOptions.sourceType,
-    preserveParens: false,
-    ...(isRawTransferSupported &&
-      transformOptions.rawTransfer !== false && {
-        experimentalRawTransfer: true,
-      }),
-  });
+  const result = parse(
+    filename,
+    code,
+    {
+      lang: language,
+      sourceType: transformOptions.sourceType,
+      preserveParens: false,
+    },
+    transformOptions.rawTransfer,
+  );
 
   const fatal = result.errors.find((error) => error.severity === 'Error');
   if (fatal) {

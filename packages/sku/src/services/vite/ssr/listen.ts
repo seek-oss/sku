@@ -4,8 +4,14 @@ import {
   createServer as createHttpServer,
 } from 'node:http';
 import type { Server as HttpsServer } from 'node:https';
+import dedent from 'dedent';
 import express, { type Express, type RequestHandler } from 'express';
 import type { CspExtraSources, ReportingEndpoint } from '../../../utils/csp.js';
+import {
+  createProbeMiddleware,
+  mountProbeRoutes,
+  PROBE_DRAIN_SIGNALS,
+} from './createProbeMiddleware.js';
 import { createSsrRequestContextMiddleware } from './ssrRequestContextMiddleware.js';
 import {
   createHtmlRenderMiddleware,
@@ -33,7 +39,7 @@ export interface SsrServerOptions {
   middleware?: SkuMiddleware;
   /** Called once after middleware + HTML are mounted and `listen` succeeds. */
   onListen?: SkuOnListen;
-  /** Called with no arguments after in-flight responses finish on `SIGTERM`. */
+  /** Called with no arguments after in-flight responses finish on `SIGTERM` or `SIGINT`. */
   onShutdown?: SkuOnShutdown;
   /** When true, sets Express `trust proxy` hop count to `1`. */
   expressTrustProxy?: boolean;
@@ -102,7 +108,15 @@ export const assertNoExistingSigtermListeners = (
   const noun = listeners.length === 1 ? 'listener' : 'listeners';
 
   throw new Error(
-    `Found ${listeners.length} SIGTERM ${noun}${named}. A dependency can register a SIGTERM listener. Move shutdown work to onShutdown. For a dependency's listener, turn off its signal handling in onListen with the dependency's own option or function, and call its shutdown from onShutdown. If it has no such option or function, call process.removeAllListeners('SIGTERM') in onListen instead.`,
+    dedent`
+      Found ${listeners.length} SIGTERM ${noun}${named}. sku handles SIGTERM for graceful shutdown, so existing listeners are not allowed.
+
+      - Your app: remove the SIGTERM listener and move shutdown work to onShutdown.
+      - A dependency: disable its signal handling (via its option or API) and call its shutdown from onShutdown.
+      - Fallback: if the dependency has no way to disable it, call process.removeAllListeners('SIGTERM') in onListen.
+
+      See https://seek-oss.github.io/sku/ssr/entries#onshutdown
+    `,
   );
 };
 
@@ -115,19 +129,27 @@ const closeHttpServer = (httpServer: HttpServer | HttpsServer) =>
 
 /**
  * Tracks in-flight responses from listen, and returns `register`, which adds
- * the `SIGTERM` listener that drains them, calls `onShutdown`, then exits.
+ * the `SIGTERM` and `SIGINT` listeners that mark `/readyz` draining, drain
+ * in-flight responses, call `onShutdown`, then exit.
  */
 const createProductionShutdown = (
   httpServer: HttpServer | HttpsServer,
   onShutdown: SkuOnShutdown | undefined,
+  markShuttingDown: () => void,
 ) => {
   const inflight = new Set<ServerResponse>();
   let draining = false;
   let finished = false;
   let deadline: ReturnType<typeof setTimeout> | undefined;
 
+  const removeDrainListeners = () => {
+    for (const signal of PROBE_DRAIN_SIGNALS) {
+      process.removeListener(signal, onDrainSignal);
+    }
+  };
+
   const exit = (code: number) => {
-    process.removeListener('SIGTERM', onSigterm);
+    removeDrainListeners();
     process.exit(code);
   };
 
@@ -174,11 +196,12 @@ const createProductionShutdown = (
     });
   });
 
-  function onSigterm() {
+  function onDrainSignal() {
     if (draining) {
       return;
     }
     draining = true;
+    markShuttingDown();
 
     deadline = setTimeout(() => {
       finished = true;
@@ -203,13 +226,15 @@ const createProductionShutdown = (
 
   return {
     register: () => {
-      process.on('SIGTERM', onSigterm);
-      // The server closes partway through a drain. Keep the listener until exit
-      // so a repeated SIGTERM does not fall back to Node's default and kill
-      // onShutdown.
+      for (const signal of PROBE_DRAIN_SIGNALS) {
+        process.on(signal, onDrainSignal);
+      }
+      // The server closes partway through a drain. Keep the listeners until
+      // exit so a repeated signal does not fall back to Node's default and
+      // kill onShutdown.
       httpServer.once('close', () => {
         if (!draining) {
-          process.removeListener('SIGTERM', onSigterm);
+          removeDrainListeners();
         }
       });
     },
@@ -227,6 +252,8 @@ export const listen = async (
     serverApp.set('trust proxy', 1);
   }
 
+  const probes = createProbeMiddleware();
+  mountProbeRoutes(serverApp, probes);
   serverApp.use(createSsrRequestContextMiddleware());
   if (options.clientDirectory) {
     serverApp.use(options.publicPath, express.static(options.clientDirectory));
@@ -257,7 +284,11 @@ export const listen = async (
   });
 
   httpServer.keepAliveTimeout = PRODUCTION_KEEP_ALIVE_TIMEOUT_MS;
-  const shutdown = createProductionShutdown(httpServer, options.onShutdown);
+  const shutdown = createProductionShutdown(
+    httpServer,
+    options.onShutdown,
+    probes.markDraining,
+  );
 
   try {
     if (options.onListen) {
@@ -274,6 +305,7 @@ export const listen = async (
   }
 
   shutdown.register();
+  probes.markReady();
 
   return { app: serverApp, httpServer };
 };

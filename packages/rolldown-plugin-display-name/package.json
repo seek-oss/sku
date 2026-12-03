@@ -29,9 +29,10 @@
   },
   "dependencies": {
     "magic-string": "^1.4.5",
-    "oxc-parser": "^0.159.0"
+    "oxc-parser": "catalog:"
   },
   "devDependencies": {
+    "@sku-lib/oxc-raw-transfer": "workspace:*",
     "@sku-private/tsdown": "workspace:*",
     "@types/node": "catalog:",
     "dedent": "^1.7.2",

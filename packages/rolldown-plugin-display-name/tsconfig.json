@@ -10,5 +10,8 @@
     "noUncheckedIndexedAccess": true
   },
   "include": ["src", "tsdown.config.ts"],
-  "references": [{ "path": "../../private/tsdown" }]
+  "references": [
+    { "path": "../../private/tsdown" },
+    { "path": "../oxc-raw-transfer" }
+  ]
 }

@@ -1,5 +1,27 @@
 # sku
 
+## 16.9.0
+
+### Minor Changes
+
+- Managed Data Mode SSR: Serve `/livez` and `/readyz` from the sku server ([#1770](https://github.com/seek-oss/sku/pull/1770))
+
+  `GET` and `HEAD /livez` return 200 `ok` when the process can respond, including during shutdown.
+  `GET` and `HEAD /readyz` return 503 `unavailable` until `onListen` returns, then 200 `ok`, and 503 again on `SIGTERM` or `SIGINT`.
+  Other methods on those paths return 405 with `Allow: GET, HEAD`.
+
+  `sku start` and the production server answer both routes ahead of your middleware.
+  There is no app callback on either route. Use `onListen` for one-time startup work.
+
+### Patch Changes
+
+- Fix `RangeError: Array buffer allocation failed` errors during Vite production builds on machines with less than 6 GiB of memory ([#1790](https://github.com/seek-oss/sku/pull/1790))
+
+- Parse fewer modules when removing assertions in Vite production builds ([#1790](https://github.com/seek-oss/sku/pull/1790))
+
+- Updated dependencies [[`e7c7cf1`](https://github.com/seek-oss/sku/commit/e7c7cf15fef58397169bac0cf145f526d8f007c2)]:
+  - @sku-lib/rolldown-plugin-display-name@0.1.1
+
 ## 16.8.0
 
 ### Minor Changes

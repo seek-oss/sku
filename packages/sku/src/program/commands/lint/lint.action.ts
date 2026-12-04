@@ -27,7 +27,7 @@ export const lintAction = async (
     {
       name: 'pnpm workspace',
       run: pnpmWorkspaceCheck,
-      skip: skuContext.managedWorkspace === false,
+      skip: !skuContext.managedWorkspace,
     },
     {
       name: 'Path alias imports',

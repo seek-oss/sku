@@ -20,7 +20,7 @@ export const formatAction = async (
     {
       name: 'pnpm workspace',
       run: pnpmWorkspaceSync,
-      skip: skuContext.managedWorkspace === false,
+      skip: !skuContext.managedWorkspace,
     },
     {
       name: 'Path alias imports',

@@ -6,7 +6,7 @@ import {
   pnpmWorkspaceFileName,
   syncPnpmWorkspaceConfig,
 } from '@sku-private/utils/pnpm-workspace';
-import { critical } from '@sku-private/utils/console';
+import { caution, critical } from '@sku-private/utils/console';
 import {
   reportWorkspaceCheck,
   reportWorkspaceError,
@@ -21,6 +21,15 @@ interface WorkspaceActionOptions {
 
 export const workspaceAction = async ({ check }: WorkspaceActionOptions) => {
   if (!isPnpm || !rootDir) {
+    const message =
+      'Skipping workspace configuration: no pnpm workspace root was found.';
+
+    if (check) {
+      console.error(critical(message));
+      process.exit(1);
+    }
+
+    console.warn(caution(message));
     return;
   }
 

@@ -5,10 +5,10 @@ import {
   createManagedNode,
   ensureSeq,
   entrySubject,
+  hasManagedComment,
   isManaged,
   isStringScalar,
   nodeKind,
-  pnpmWorkspaceFileName,
   setManagedComment,
   settingSubject,
   type CheckContext,
@@ -50,19 +50,20 @@ export const checkArraySettings = (context: CheckContext): void => {
       }
 
       const { value } = item;
+      const subject = entrySubject(value, key);
       if (seenValues.has(value)) {
-        failures.push(
-          `${pnpmWorkspaceFileName}: duplicate "${value}" in ${key}.`,
-        );
+        failures.push(checkMessage.duplicate(subject));
       }
       seenValues.add(value);
 
       if (defaults.has(value)) {
         if (!isManaged(item)) {
-          failures.push(checkMessage.missingMarker(entrySubject(value, key)));
+          failures.push(checkMessage.missingMarker(subject));
+        } else if (!hasManagedComment(item)) {
+          failures.push(checkMessage.commentMismatch(subject));
         }
       } else if (isManaged(item)) {
-        failures.push(checkMessage.retiredMarker(entrySubject(value, key)));
+        failures.push(checkMessage.retiredMarker(subject));
       }
     }
 

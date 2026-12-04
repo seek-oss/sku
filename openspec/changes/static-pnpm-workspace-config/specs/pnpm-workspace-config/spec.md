@@ -152,6 +152,8 @@ A workspace root file whose values and markers already match sku's defaults SHAL
 
 - **WHEN** a user runs `sku configure workspace` in a yarn or npm project
 - **THEN** the subcommand does not create, check, or change any `pnpm-workspace.yaml`
+- **AND** it reports that it found no pnpm workspace root
+- **AND** with `--check`, it exits non-zero
 
 #### Scenario: Check mode does not write
 
@@ -235,13 +237,14 @@ The one exception: `sku format` SHALL adopt (mark) unmarked values that exactly 
 
 - A managed setting or entry is missing.
 - A marked value differs from sku's current default.
-- Sku retired a marked entry.
+- A marked value matches sku's default but carries comments other than the ones sku writes.
+- Sku retired a marked entry, including entries within a setting sku no longer recommends.
 - An unmarked value exactly matches a sku default but is not yet adopted.
 - `pnpm-plugin-sku` is still present in `configDependencies`.
 
 Failures SHALL name the key and the current and recommended states. The lint output SHALL direct the user to run `sku format`, once at the end of the run rather than in every failure message.
 
-The lint check MUST NOT change the file.
+The lint check MUST NOT change the file. It SHALL pass exactly when `sku format` would leave the file unchanged.
 
 A file whose values and markers already match sku's defaults SHALL pass silently.
 
@@ -268,6 +271,12 @@ A file whose values and markers already match sku's defaults SHALL pass silently
 - **WHEN** a project's file contains an unmarked value that exactly matches a current sku default
 - **AND** the user runs `sku lint`
 - **THEN** the lint run fails, directing the user to `sku format` to adopt the value
+
+#### Scenario: Comments sku would replace fail
+
+- **WHEN** a project's file has `minimumReleaseAge: 4320 # [sku_managed]`, or a comment line directly above a marked top-level setting
+- **AND** the user runs `sku lint`
+- **THEN** the lint run fails, naming the comment sku would write (`# 3 days [sku_managed]`) and directing the user to `sku format`
 
 #### Scenario: Plugin presence fails
 
@@ -339,6 +348,13 @@ The sync MUST dedupe array results. When duplicate values have different ownersh
 - **WHEN** sku removes an entry from its defaults and a project's file contains that entry with a `[sku_managed]` marker
 - **AND** the user runs `sku format`
 - **THEN** the sync removes the entry and logs the removal
+
+#### Scenario: Marked entries of a retired setting are removed
+
+- **WHEN** sku stops recommending a list or map setting and a project's file still holds marked entries in it
+- **AND** the user runs `sku format`
+- **THEN** the sync removes the marked entries and keeps unmarked ones
+- **AND** if no entries remain, the sync removes the setting
 
 #### Scenario: Differing user-managed value is preserved
 

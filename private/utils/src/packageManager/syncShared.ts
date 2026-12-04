@@ -3,6 +3,7 @@ import {
   isScalar,
   isSeq,
   type Document,
+  type Pair,
   type Scalar,
   type YAMLMap,
   type YAMLSeq,
@@ -25,7 +26,7 @@ export interface SyncContext {
 }
 
 /** The plain value of a scalar node, or the node itself for collections. */
-export const scalarValue = (node: unknown): unknown =>
+const scalarValue = (node: unknown): unknown =>
   isScalar(node) ? node.value : node;
 
 export const getNodeKey = (node: unknown): string => String(scalarValue(node));
@@ -43,21 +44,37 @@ export const isStringScalar = (
 export const findPair = (map: YAMLMap, key: string) =>
   map.items.find((pair) => getNodeKey(pair.key) === key);
 
-export const clearCommentBefore = (node: unknown): boolean => {
-  if (!isScalar(node) || !node.commentBefore) {
-    return false;
+export const findDocPair = (doc: Document, key: string) =>
+  isMap(doc.contents) ? findPair(doc.contents, key) : undefined;
+
+const managedComment = (explanatory?: string) =>
+  explanatory
+    ? ` ${explanatory} ${MANAGED_BY_SKU_MARKER}`
+    : ` ${MANAGED_BY_SKU_MARKER}`;
+
+/** Whether a scalar carries exactly the comments sku writes, and nothing else. */
+export const hasManagedComment = (
+  node: unknown,
+  explanatory?: string,
+): boolean =>
+  isScalar(node) &&
+  node.comment === managedComment(explanatory) &&
+  !node.commentBefore;
+
+const hasCommentBefore = (node: unknown): boolean =>
+  isScalar(node) && Boolean(node.commentBefore);
+
+/** Whether a pair's comments are already in the form adoption would write. */
+const isAdopted = (pair: Pair, explanatory?: string): boolean =>
+  hasManagedComment(pair.value, explanatory) && !hasCommentBefore(pair.key);
+
+const clearCommentBefore = (node: unknown): void => {
+  if (isScalar(node)) {
+    node.commentBefore = undefined;
   }
-
-  node.commentBefore = undefined;
-  return true;
 };
 
-/** Clears a top-level key's leading comment. Returns whether anything changed. */
-export const clearDocKeyComment = (doc: Document, key: string): boolean => {
-  const pair = isMap(doc.contents) ? findPair(doc.contents, key) : undefined;
-  return pair ? clearCommentBefore(pair.key) : false;
-};
-
+/** Writes sku's comment onto a scalar. Returns whether anything changed. */
 export const setManagedComment = (
   node: unknown,
   explanatory?: string,
@@ -66,11 +83,8 @@ export const setManagedComment = (
     return false;
   }
 
-  const comment = explanatory
-    ? ` ${explanatory} ${MANAGED_BY_SKU_MARKER}`
-    : ` ${MANAGED_BY_SKU_MARKER}`;
-  const modified = node.comment !== comment || Boolean(node.commentBefore);
-  node.comment = comment;
+  const modified = !hasManagedComment(node, explanatory);
+  node.comment = managedComment(explanatory);
   node.commentBefore = undefined;
   return modified;
 };
@@ -127,23 +141,7 @@ export const ensureMap = (
   key: string,
 ): YAMLMap | undefined => {
   const node = ensureNode(context, key, {});
-
-  if (isMap(node)) {
-    return node;
-  }
-
-  if (isStringScalar(node)) {
-    const value = context.doc.createNode(true);
-    value.comment = node.comment;
-
-    const map = context.doc.createNode({}) as YAMLMap;
-    map.set(node.value, value);
-    context.doc.set(key, map);
-    context.recordMutation(`normalised ${key}`);
-    return map;
-  }
-
-  return undefined;
+  return isMap(node) ? node : undefined;
 };
 
 /** Describes a node's YAML kind for check messages, e.g. `"a list"`. */
@@ -180,11 +178,22 @@ export const checkMessage = {
     prefixed(
       `${subject} matches sku's default but is missing the "${MANAGED_BY_SKU_MARKER}" marker.`,
     ),
+  commentMismatch: (subject: string, explanatory?: string) =>
+    prefixed(
+      `${subject} should only carry the comment "#${managedComment(explanatory)}".`,
+    ),
   retiredMarker: (subject: string) =>
     prefixed(
       `${subject} is marked with "${MANAGED_BY_SKU_MARKER}", but is no longer a sku default.`,
     ),
+  duplicate: (subject: string) => prefixed(`duplicate ${subject}.`),
 };
+
+interface ManagedScalar {
+  pair: Pair;
+  defaultValue: unknown;
+  explanatory?: string;
+}
 
 /**
  * Compares a scalar against sku's default. The managed marker decides whether
@@ -194,25 +203,60 @@ export const checkManagedScalar = (
   context: CheckContext,
   {
     subject,
-    node,
+    pair,
     defaultValue,
-  }: { subject: string; node: unknown; defaultValue: unknown },
+    explanatory,
+  }: ManagedScalar & { subject: string },
 ): void => {
-  const currentValue = scalarValue(node);
-  const mismatch = () =>
-    checkMessage.valueMismatch(subject, currentValue, defaultValue);
+  const currentValue = scalarValue(pair.value);
 
-  if (isManaged(node)) {
-    if (currentValue !== defaultValue) {
-      context.failures.push(mismatch());
+  if (currentValue === defaultValue) {
+    if (!isManaged(pair.value)) {
+      context.failures.push(checkMessage.missingMarker(subject));
+    } else if (!isAdopted(pair, explanatory)) {
+      context.failures.push(checkMessage.commentMismatch(subject, explanatory));
     }
     return;
   }
 
+  const mismatch = checkMessage.valueMismatch(
+    subject,
+    currentValue,
+    defaultValue,
+  );
+  if (isManaged(pair.value)) {
+    context.failures.push(mismatch);
+  } else {
+    context.advisories.push(mismatch);
+  }
+};
+
+/**
+ * Adopts a scalar that matches sku's default, or rewrites a marked one that
+ * has drifted. Unmarked values that differ are the user's and left alone.
+ */
+export const syncManagedScalar = (
+  context: SyncContext,
+  { path, pair, defaultValue, explanatory }: ManagedScalar & { path: string },
+): void => {
+  const currentValue = scalarValue(pair.value);
+
   if (currentValue === defaultValue) {
-    context.failures.push(checkMessage.missingMarker(subject));
+    if (!isAdopted(pair, explanatory)) {
+      setManagedComment(pair.value, explanatory);
+      clearCommentBefore(pair.key);
+      context.recordMutation(`adopted ${path}: ${String(currentValue)}`);
+    }
     return;
   }
 
-  context.advisories.push(mismatch());
+  if (!isManaged(pair.value)) {
+    return;
+  }
+
+  pair.value = createManagedNode(context.doc, defaultValue, explanatory);
+  clearCommentBefore(pair.key);
+  context.recordMutation(
+    `updated ${path}: ${String(currentValue)} → ${String(defaultValue)}`,
+  );
 };

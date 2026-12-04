@@ -12,11 +12,7 @@ import {
 } from '@sku-private/utils/pnpm-workspace';
 import { accentLight, critical, info } from '@sku-private/utils/console';
 import { suggestScript } from '../utils/suggestScript.js';
-import {
-  FAILURE_EXIT_CODE,
-  SUCCESS_EXIT_CODE,
-  type LintResult,
-} from '../utils/runLintChecks.js';
+import type { LintResult } from '../utils/runLintChecks.js';
 
 export const reportWorkspaceError = (error: unknown): void => {
   console.error(
@@ -51,12 +47,12 @@ export const reportWorkspaceCheck = (
 
 const lintFailure = (error: unknown): LintResult => {
   reportWorkspaceError(error);
-  return { exitCode: FAILURE_EXIT_CODE };
+  return { exitCode: 1 };
 };
 
 export const pnpmWorkspaceCheck = async (): Promise<LintResult> => {
   if (!isPnpm || !rootDir) {
-    return { exitCode: SUCCESS_EXIT_CODE };
+    return { exitCode: 0 };
   }
 
   console.log(accentLight('Checking pnpm workspace configuration'));
@@ -65,7 +61,7 @@ export const pnpmWorkspaceCheck = async (): Promise<LintResult> => {
     const result = await checkPnpmWorkspaceConfig({ targetDir: process.cwd() });
     const failed = reportWorkspaceCheck(result, 'format');
 
-    return { exitCode: failed ? FAILURE_EXIT_CODE : SUCCESS_EXIT_CODE };
+    return { exitCode: failed ? 1 : 0 };
   } catch (error) {
     return lintFailure(error);
   }
@@ -73,14 +69,14 @@ export const pnpmWorkspaceCheck = async (): Promise<LintResult> => {
 
 export const pnpmWorkspaceSync = async (): Promise<LintResult> => {
   if (!isPnpm || !rootDir) {
-    return { exitCode: SUCCESS_EXIT_CODE };
+    return { exitCode: 0 };
   }
 
   console.log(accentLight('Syncing pnpm workspace configuration'));
 
   try {
     await syncPnpmWorkspaceConfig({ targetDir: process.cwd() });
-    return { exitCode: SUCCESS_EXIT_CODE };
+    return { exitCode: 0 };
   } catch (error) {
     return lintFailure(error);
   }

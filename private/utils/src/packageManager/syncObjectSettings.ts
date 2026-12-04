@@ -3,7 +3,6 @@ import { objectSettings } from './pnpmWorkspaceDefaults.ts';
 import {
   checkManagedScalar,
   checkMessage,
-  clearCommentBefore,
   createManagedNode,
   ensureMap,
   entrySubject,
@@ -11,8 +10,8 @@ import {
   getNodeKey,
   isManaged,
   nodeKind,
-  setManagedComment,
   settingSubject,
+  syncManagedScalar,
   type CheckContext,
   type SyncContext,
 } from './syncShared.ts';
@@ -50,11 +49,7 @@ export const checkObjectSettings = (context: CheckContext): void => {
       }
 
       if (isScalar(pair.value)) {
-        checkManagedScalar(context, {
-          subject,
-          node: pair.value,
-          defaultValue,
-        });
+        checkManagedScalar(context, { subject, pair, defaultValue });
       }
     }
 
@@ -74,41 +69,21 @@ const syncObjectPair = (
   defaultValue: boolean,
   context: SyncContext,
 ): void => {
-  const { doc, recordMutation } = context;
   const pair = findPair(mapNode, subKey);
 
   if (!pair) {
-    mapNode.set(subKey, createManagedNode(doc, defaultValue));
-    recordMutation(`added ${key}.${subKey}: ${defaultValue}`);
+    mapNode.set(subKey, createManagedNode(context.doc, defaultValue));
+    context.recordMutation(`added ${key}.${subKey}: ${defaultValue}`);
     return;
   }
 
-  if (!isScalar(pair.value)) {
-    return;
+  if (isScalar(pair.value)) {
+    syncManagedScalar(context, {
+      path: `${key}.${subKey}`,
+      pair,
+      defaultValue,
+    });
   }
-
-  const currentValue = pair.value.value;
-
-  if (currentValue === defaultValue) {
-    // Both comment sites must be cleared, so neither call may be short-circuited.
-    const markerAdded = setManagedComment(pair.value);
-    const leadingCommentCleared = clearCommentBefore(pair.key);
-
-    if (markerAdded || leadingCommentCleared) {
-      recordMutation(`adopted ${key}.${subKey}: ${String(currentValue)}`);
-    }
-    return;
-  }
-
-  if (!isManaged(pair.value)) {
-    return;
-  }
-
-  pair.value = createManagedNode(doc, defaultValue);
-  clearCommentBefore(pair.key);
-  recordMutation(
-    `updated ${key}.${subKey}: ${String(currentValue)} → ${defaultValue}`,
-  );
 };
 
 const removeRetiredObjectKeys = (

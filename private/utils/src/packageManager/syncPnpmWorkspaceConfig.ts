@@ -13,17 +13,21 @@ import {
   syncObjectSettings,
 } from './syncObjectSettings.ts';
 import {
+  checkRetiredSettings,
+  syncRetiredSettings,
+} from './syncRetiredSettings.ts';
+import {
   pnpmWorkspaceFileName,
   type CheckContext,
   type RecordMutation,
   type SyncContext,
 } from './syncShared.ts';
-
-export { pnpmWorkspaceFileName } from './syncShared.ts';
 import {
   checkSingleValueSettings,
   syncSingleValueSettings,
 } from './syncSingleValueSettings.ts';
+
+export { pnpmWorkspaceFileName } from './syncShared.ts';
 
 export interface PnpmWorkspaceCheckResult {
   failures: string[];
@@ -66,6 +70,7 @@ export async function checkPnpmWorkspaceConfig({
   checkSingleValueSettings(context);
   checkObjectSettings(context);
   checkArraySettings(context);
+  checkRetiredSettings(context);
 
   return { failures: context.failures, advisories: context.advisories };
 }
@@ -110,6 +115,7 @@ export async function syncPnpmWorkspaceConfig({
   syncSingleValueSettings(context);
   syncObjectSettings(context);
   syncArraySettings(context);
+  syncRetiredSettings(context);
 
   // Serialise only after a real mutation: a round-trip through `yaml` can
   // reformat an untouched document, which would rewrite the user's file.

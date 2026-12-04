@@ -19,9 +19,7 @@ New projects carry both the static file and the plugin.
 
 The plugin's only unique value is propagating updated defaults to existing projects. This design replaces that with direct file sync.
 
-Sku does not remove the plugin package. It may return once tooling (such as Renovate) works with runtime-injected config better.
-
-It stays in the monorepo and on npm. Projects no longer install it.
+Sku deprecates the plugin package. It stays in the monorepo and on npm, but receives no further updates. Projects no longer install it.
 
 The constraint that shapes the whole design: this ships as a **major, breaking release**.
 
@@ -56,7 +54,7 @@ Enforcement is therefore unconditional for sku-managed values. The sync's entry 
   The `managedWorkspace` config option is the single deliberate wholesale opt-out (see its decision below). Beyond it, the per-value marker is the only opt-out.
 - A negative marker (for example `[user_managed]`) to pre-emptively pin values that currently match sku's defaults.
   See the silent-pin trade-off in the ownership decision.
-- Removing, deprecating, or unpublishing `pnpm-plugin-sku`. The package stays in the monorepo and on npm.
+- Removing or unpublishing `pnpm-plugin-sku`. The package is deprecated but stays in the monorepo and on npm.
 - Creating `pnpm-workspace.yaml` in existing projects that lack one (see the decision below).
 - Telling users to run `pnpm install` after migration. pnpm already prompts for install when running commands after pnpm-workspace file changes. Or pnpm will run an install automatically.
 
@@ -285,7 +283,7 @@ The lint check produces no output on success.
    Running `sku format` produces the one-time, git-reviewable diff. Sku adds missing settings with markers. Sku adopts matching unmarked values. Sku removes the `configDependencies` entry.
    Sku preserves differing unmarked values as user-managed. Lint logs them as info until the user re-aligns them (edit to match, or remove and let format add them again).
 3. Create stops installing `pnpm-plugin-sku`. New projects get the static file only, fully marked, and pass `sku lint` immediately.
-4. `pnpm-plugin-sku` remains published and in the monorepo. No npm action.
+4. Deprecate `pnpm-plugin-sku`: release it with a deprecation changeset and README notice, then mark it deprecated on npm (`npm deprecate`). It stays in the monorepo.
 
 Rollback: projects can restore the `configDependencies` entry and pin the previous sku version.
 

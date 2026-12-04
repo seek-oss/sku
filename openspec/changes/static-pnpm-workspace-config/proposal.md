@@ -52,7 +52,7 @@ The sync itself is new. It runs as a read-only check on `sku lint` and as an enf
   Config dependencies can only be declared in `pnpm-workspace.yaml`. A project without the file never had `pnpm-plugin-sku`. Creating the file from an implicit entry point would impose sku's pnpm policy on projects that never opted in. It would also newly mark the directory as a workspace root.
   The explicit `sku configure workspace` subcommand is the exception: it creates the file at the workspace root, because explicitly configuring a workspace is an opt-in.
 - `sku format` removes `pnpm-plugin-sku` from `configDependencies` in `pnpm-workspace.yaml` when it is present. This migrates existing projects. Its presence fails `sku lint`.
-  The package itself stays in the monorepo and on npm. It may return once tooling works with it better.
+  The package itself is deprecated. It stays in the monorepo and on npm, but receives no further updates.
 - Sku removes the pnpm v10 plugin gate in create's `installDependencies`.
   Create no longer has its own `pnpm-workspace.yaml` writer. It runs the same sync that `sku format` uses. Create permits file creation, because scaffolding a new project is an explicit opt-in. Create runs this before dependency installation.
 - Sku removes the runtime merge validation (`validatePnpmConfig`, `getPnpmConfigDependencies`).
@@ -86,8 +86,8 @@ The sync itself is new. It runs as a read-only check on `sku lint` and as an enf
   - Sku removes `isAtLeastPnpmV10` and `isAtLeastRecommendedPnpmVersion`.
 - Dependencies: Sku adds `yaml` to sku's runtime dependencies (already a dependency of `@sku-lib/create`).
   `@sku-lib/create` drops its `pnpm-plugin-sku` dependency.
-- Package lifecycle: `pnpm-plugin-sku` stays in the monorepo and remains published. Projects no longer install it.
-  This change does not deprecate or unpublish the package on npm.
+- Package lifecycle: this change deprecates `pnpm-plugin-sku`. Projects no longer install it.
+  A changeset and README notice announce the deprecation. The package stays in the monorepo and is not unpublished.
 - Consumer projects (**breaking**): after upgrading sku, the first `sku lint` fails until the user runs `sku format` and commits the resulting diff. The diff adds missing settings and markers. It adopts matching values. It removes retired marked entries. It removes the `configDependencies` entry.
   This is a one-time, git-reviewable diff per project. Every future sku release that changes defaults propagates the same way: lint fails, format fixes.
   The migration never rewrites existing unmarked values that differ from sku's defaults. They become user-managed drift. Lint logs them as info.

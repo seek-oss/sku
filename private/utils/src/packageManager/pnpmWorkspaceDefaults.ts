@@ -20,7 +20,7 @@ interface ArraySetting {
 
 type PnpmWorkspaceSetting = SingleValueSetting | ObjectSetting | ArraySetting;
 
-/** Overwritten wholesale by `sku configure`: sku's value always wins. */
+/** A single value. Marked values are sku-owned, unmarked values are the user's. */
 const singleValueSetting = (
   value: SingleValue,
   comment?: string,

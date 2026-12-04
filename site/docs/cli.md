@@ -183,7 +183,7 @@ Sku tracks entries it manages with a `[sku_managed]` comment marker, which can s
 On `sku lint` and `sku format`, the sync does not create `pnpm-workspace.yaml` in an existing project (absence of the file serves as an opt-out); `@sku-lib/create` creates it for newly scaffolded projects, and [`sku configure workspace`](#configure-workspace) creates it at the workspace root on demand.
 
 - **Lint check (`sku lint`)**: Performs a read-only check.
-  Fails if managed settings are missing, marked values differ from defaults, marked retired entries remain, matching values are pending adoption, or `pnpm-plugin-sku` is present in `configDependencies`.
+  Fails if managed settings are missing, marked values differ from defaults, marked values carry comments `sku format` would replace, marked retired entries remain, matching values are pending adoption, or `pnpm-plugin-sku` is present in `configDependencies`.
   Differing user-managed (unmarked) settings are logged as informational advisories without failing the run.
 - **Enforcing format (`sku format`)**: Applies and enforces sku's recommended settings: adds missing managed settings, rewrites outdated marked values in both directions, adopts matching unmarked values, removes retired marked entries, and removes `pnpm-plugin-sku` from `configDependencies`.
 

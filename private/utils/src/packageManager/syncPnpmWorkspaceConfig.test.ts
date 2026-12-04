@@ -163,6 +163,54 @@ describe('checkPnpmWorkspaceConfig', () => {
     );
   });
 
+  it('fails when a retired setting still holds marked entries', async () => {
+    await using fixture = await createFixture({
+      [workspaceFile]: dedent`
+        oldList:
+          - old-entry # [sku_managed]
+          - user-entry
+        oldMap:
+          old-key: true # [sku_managed]
+      `,
+    });
+
+    const result = await checkPnpmWorkspaceConfig({ targetDir: fixture.path });
+
+    expect(result.failures).toContain(
+      'pnpm-workspace.yaml: "old-entry" in oldList is marked with "[sku_managed]", but is no longer a sku default.',
+    );
+    expect(result.failures).toContain(
+      'pnpm-workspace.yaml: "old-key" in oldMap is marked with "[sku_managed]", but is no longer a sku default.',
+    );
+    expect(result.failures).not.toContain(
+      expect.stringContaining('user-entry'),
+    );
+  });
+
+  it('fails when a managed value carries comments sku would replace', async () => {
+    await using fixture = await createFixture({
+      [workspaceFile]: dedent`
+        # keep off
+        strictDepBuilds: false # [sku_managed]
+        minimumReleaseAge: 4320 # [sku_managed]
+        publicHoistPattern:
+          - eslint # [sku_managed] hoisted
+      `,
+    });
+
+    const result = await checkPnpmWorkspaceConfig({ targetDir: fixture.path });
+
+    expect(result.failures).toContain(
+      'pnpm-workspace.yaml: "strictDepBuilds" should only carry the comment "# [sku_managed]".',
+    );
+    expect(result.failures).toContain(
+      'pnpm-workspace.yaml: "minimumReleaseAge" should only carry the comment "# 3 days [sku_managed]".',
+    );
+    expect(result.failures).toContain(
+      'pnpm-workspace.yaml: "eslint" in publicHoistPattern should only carry the comment "# [sku_managed]".',
+    );
+  });
+
   it('fails when pnpm-plugin-sku is present in configDependencies', async () => {
     await using fixture = await createFixture({
       [workspaceFile]: dedent`
@@ -689,12 +737,9 @@ describe('syncPnpmWorkspaceConfig', () => {
     expect(items).toEqual(['eslint', 'my-dep', 'prettier']);
   });
 
-  it('normalises a single value into a one-entry list or map', async () => {
+  it('normalises a single value into a one-entry list', async () => {
     await using fixture = await createFixture({
-      [workspaceFile]: dedent`
-        allowBuilds: esbuild
-        publicHoistPattern: eslint
-      `,
+      [workspaceFile]: 'publicHoistPattern: eslint\n',
     });
 
     await syncPnpmWorkspaceConfig({ targetDir: fixture.path });
@@ -702,38 +747,31 @@ describe('syncPnpmWorkspaceConfig', () => {
     const content = await fixture.readFile(workspaceFile, 'utf8');
     expect(content).toContain('- eslint # [sku_managed]');
     expect(content).toContain('- prettier # [sku_managed]');
-    expect(content).toContain('esbuild: true # [sku_managed]');
 
     expect(logSpy).toHaveBeenCalledWith(
       expect.stringContaining(
         'pnpm-workspace.yaml: normalised publicHoistPattern',
       ),
     );
-    expect(logSpy).toHaveBeenCalledWith(
-      expect.stringContaining('pnpm-workspace.yaml: normalised allowBuilds'),
-    );
   });
 
   it('preserves comments and ownership when normalising custom entries', async () => {
     await using fixture = await createFixture({
-      [workspaceFile]: dedent`
-        allowBuilds: my-pkg # needed for legacy
-        publicHoistPattern: my-dep # needed for legacy
-      `,
+      [workspaceFile]: 'publicHoistPattern: my-dep # needed for legacy\n',
     });
 
     await syncPnpmWorkspaceConfig({ targetDir: fixture.path });
 
     const content = await fixture.readFile(workspaceFile, 'utf8');
-    expect(content).toContain('my-pkg: true # needed for legacy');
     expect(content).toContain('- my-dep # needed for legacy');
   });
 
   it('leaves non-string values and wrong collection kinds untouched', async () => {
     await using fixture = await createFixture({
       [workspaceFile]: dedent`
-        allowBuilds:
-          - esbuild
+        allowBuilds: esbuild
+        minimumReleaseAgeExclude:
+          sku: true
         publicHoistPattern: 5
       `,
     });
@@ -741,10 +779,115 @@ describe('syncPnpmWorkspaceConfig', () => {
     await syncPnpmWorkspaceConfig({ targetDir: fixture.path });
 
     const content = await fixture.readFile(workspaceFile, 'utf8');
-    expect(content).toContain('- esbuild');
+    expect(content).toContain('allowBuilds: esbuild');
+    expect(content).toContain('sku: true');
     expect(content).toContain('publicHoistPattern: 5');
     expect(logSpy).not.toHaveBeenCalledWith(
       expect.stringContaining('normalised'),
     );
   });
+
+  it('removes marked entries from settings sku no longer recommends', async () => {
+    await using fixture = await createFixture({
+      [workspaceFile]: dedent`
+        oldList:
+          - old-entry # [sku_managed]
+          - user-entry
+        oldMap:
+          old-key: true # [sku_managed]
+        emptyList: []
+      `,
+    });
+
+    await syncPnpmWorkspaceConfig({ targetDir: fixture.path });
+
+    const content = await fixture.readFile(workspaceFile, 'utf8');
+    expect(content).not.toContain('old-entry');
+    expect(content).toContain('- user-entry');
+    expect(content).not.toContain('oldMap');
+    expect(content).toContain('emptyList: []');
+    expect(logSpy).toHaveBeenCalledWith(
+      'pnpm-workspace.yaml: removed retired entry old-entry from oldList',
+    );
+    expect(logSpy).toHaveBeenCalledWith(
+      'pnpm-workspace.yaml: removed retired entry oldMap.old-key',
+    );
+    expect(logSpy).toHaveBeenCalledWith(
+      'pnpm-workspace.yaml: removed retired setting oldMap',
+    );
+  });
+});
+
+describe('check and sync agreement', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const scenarios: Array<{
+    name: string;
+    edit: (aligned: string) => string;
+    aligned: boolean;
+  }> = [
+    { name: 'an aligned file', edit: (aligned) => aligned, aligned: true },
+    {
+      name: 'user-managed drift',
+      edit: (aligned) =>
+        aligned.replace(
+          'trustPolicy: off # [sku_managed]',
+          'trustPolicy: no-downgrade # mine',
+        ),
+      aligned: true,
+    },
+    {
+      name: 'a leading comment on a managed top-level key',
+      edit: (aligned) =>
+        aligned.replace('strictDepBuilds', '# keep off\nstrictDepBuilds'),
+      aligned: false,
+    },
+    {
+      name: 'a managed value missing its explanatory comment',
+      edit: (aligned) =>
+        aligned.replace('# 3 days [sku_managed]', '# [sku_managed]'),
+      aligned: false,
+    },
+    {
+      name: 'extra text after the marker on a managed array entry',
+      edit: (aligned) =>
+        aligned.replace(
+          '- eslint # [sku_managed]',
+          '- eslint # [sku_managed] hoisted',
+        ),
+      aligned: false,
+    },
+    {
+      name: 'a marked entry in a retired setting',
+      edit: (aligned) => `${aligned}oldList:\n  - old-entry # [sku_managed]\n`,
+      aligned: false,
+    },
+  ];
+
+  it.each(scenarios)(
+    'lint passes exactly when format leaves the file unchanged: $name',
+    async ({ edit, aligned }) => {
+      await using fixture = await createFixture({});
+      await syncPnpmWorkspaceConfig({ targetDir: fixture.path, create: true });
+      const content = edit(await fixture.readFile(workspaceFile, 'utf8'));
+      await fixture.writeFile(workspaceFile, content);
+
+      const { failures } = await checkPnpmWorkspaceConfig({
+        targetDir: fixture.path,
+      });
+      await syncPnpmWorkspaceConfig({ targetDir: fixture.path });
+      const synced = await fixture.readFile(workspaceFile, 'utf8');
+
+      expect({
+        lintPasses: failures.length === 0,
+        formatUnchanged: synced === content,
+      }).toEqual({ lintPasses: aligned, formatUnchanged: aligned });
+    },
+  );
 });

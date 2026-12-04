@@ -31,7 +31,7 @@
 
 ## 4. Update create
 
-- [x] 4.1 Replace `packages/create/src/generators/pnpmWorkspace.ts` with a call to the shared sync (`syncPnpmWorkspaceConfig`, file creation enabled) before `installDependencies`, so create and configure share one writer
+- [x] 4.1 Remove `packages/create/src/generators/pnpmWorkspace.ts`. `createProject` calls the shared sync (`syncPnpmWorkspaceConfig`, file creation enabled) directly before `installDependencies`, so create and configure share one writer
 - [x] 4.2 Remove the pnpm v10 gate and `pnpm add --config pnpm-plugin-sku` from `packages/create/src/services/install.ts`
 - [x] 4.3 Drop the `pnpm-plugin-sku` dependency from `packages/create/package.json`
 

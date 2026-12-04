@@ -15,13 +15,17 @@ const yaml = (strings: TemplateStringsArray, ...values: unknown[]) =>
   `${dedent(strings, ...values)}\n`;
 
 const packageJson = (overrides: Record<string, unknown> = {}) =>
-  JSON.stringify({
-    name: 'pnpm-workspace-config-test',
-    private: true,
-    type: 'module',
-    skuSkipValidatePeerDeps: true,
-    ...overrides,
-  });
+  `${JSON.stringify(
+    {
+      name: 'pnpm-workspace-config-test',
+      private: true,
+      type: 'module',
+      skuSkipValidatePeerDeps: true,
+      ...overrides,
+    },
+    null,
+    2,
+  )}\n`;
 
 const pnpmProject = (workspaceYaml?: string): Files => ({
   'package.json': packageJson(),

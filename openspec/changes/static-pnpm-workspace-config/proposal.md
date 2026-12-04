@@ -81,7 +81,8 @@ The sync itself is new. It runs as a read-only check on `sku lint` and as an enf
   - `configureApp` loses the `pnpm-plugin-sku` validation and prompt machinery. The new sync never runs from `configureApp`.
   - The `sku configure` command gains a `workspace` subcommand that runs the sync (or the read-only check, with `--check`) against the lockfile root. The subcommand does not run `configureApp` and requires neither a sku config file nor a project dependency on sku, so it works under `pnpm dlx`.
   - `sku lint` gains a "pnpm workspace" check. `sku format` gains the enforcing sync step.
-  - Sku simplifies `packages/create/src/services/install.ts` and `packages/create/src/generators/pnpmWorkspace.ts`.
+  - Sku simplifies `packages/create/src/services/install.ts`.
+  - Sku removes `packages/create/src/generators/pnpmWorkspace.ts`. `createProject` calls the shared sync directly.
   - Sku removes `packages/sku/src/services/packageManager/pnpmConfig.ts` and `getPnpmConfigDependencies.ts`.
   - Sku removes `isAtLeastPnpmV10` and `isAtLeastRecommendedPnpmVersion`.
 - Dependencies: Sku adds `yaml` to sku's runtime dependencies (already a dependency of `@sku-lib/create`).

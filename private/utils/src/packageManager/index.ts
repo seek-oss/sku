@@ -2,8 +2,6 @@ export {
   rootDir,
   packageManager,
   packageManagerVersion,
-  isAtLeastPnpmV10,
-  isAtLeastRecommendedPnpmVersion,
   getCommand,
   isYarn,
   isPnpm,
@@ -17,3 +15,6 @@ export {
   type GetAddCommandOptions,
   type SupportedPackageManager,
 } from './packageManager.ts';
+// The `pnpm-workspace.yaml` sync is deliberately absent from this barrel: it
+// pulls in `yaml`, and this barrel loads on every sku command. Import it from
+// `@sku-private/utils/pnpm-workspace` instead.

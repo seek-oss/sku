@@ -1,6 +1,7 @@
 import { configureProject } from '../../../utils/configure.js';
 import { fix as esLintFix } from '../../../services/eslint/runESLint.js';
 import { write as prettierWrite } from '../../../services/prettier.js';
+import { pnpmWorkspaceSync } from '../../../services/pnpmWorkspace.js';
 import { syncPathAliasImports } from '../../../utils/pathAliasImports.js';
 import type { SkuContext } from '../../../context/createSkuContext.js';
 import { accentLight, critical } from '@sku-private/utils/console';
@@ -16,6 +17,11 @@ export const formatAction = async (
   console.log(accentLight('Formatting'));
 
   const checks: LintCheck[] = [
+    {
+      name: 'pnpm workspace',
+      run: pnpmWorkspaceSync,
+      skip: !skuContext.managedWorkspace,
+    },
     {
       name: 'Path alias imports',
       run: () => syncPathAliasImports(skuContext.pathAliases),

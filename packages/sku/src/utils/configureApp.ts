@@ -1,10 +1,4 @@
-import {
-  getPathFromCwd,
-  isAtLeastPnpmV10,
-  isAtLeastRecommendedPnpmVersion,
-  writeFileToCWD,
-  rootDir,
-} from '@sku-private/utils';
+import { getPathFromCwd, writeFileToCWD } from '@sku-private/utils';
 import { banner, strong } from '@sku-private/utils/console';
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -24,8 +18,6 @@ import { coverageFolder } from './coverageFolder.js';
 import { validateSkuConfigFormat } from './validateSkuConfigFormat.js';
 
 import type { SkuContext } from '../context/createSkuContext.js';
-import { getPnpmConfigDependencies } from '../services/packageManager/getPnpmConfigDependencies.js';
-import { validatePnpmConfig } from '../services/packageManager/pnpmConfig.js';
 import { warnOnLegacyReact } from './warnOnLegacyReact.js';
 
 const convertToForwardSlashPaths = (pathStr: string) =>
@@ -52,7 +44,7 @@ const warnOnSkuDependency = () => {
   }
 };
 
-export default async (skuContext: SkuContext) => {
+export async function configureApp(skuContext: SkuContext) {
   const { paths, httpsDevServer, languages, hosts } = skuContext;
 
   validateSkuConfigFormat(paths.appSkuConfigPath);
@@ -136,20 +128,5 @@ export default async (skuContext: SkuContext) => {
     patterns: gitIgnorePatterns.map(convertToForwardSlashPaths),
   });
 
-  // If there's no rootDir, we're either inside `@sku-lib/create`, or we can't determine the user's package manager
-  if (rootDir && isAtLeastPnpmV10()) {
-    const pnpmConfigDependencies = await getPnpmConfigDependencies();
-
-    const hasRecommendedPnpmVersionInstalled =
-      isAtLeastRecommendedPnpmVersion();
-    const pnpmPluginSkuInstalled =
-      pnpmConfigDependencies.includes('pnpm-plugin-sku');
-
-    await validatePnpmConfig({
-      hasRecommendedPnpmVersionInstalled,
-      pnpmPluginSkuInstalled,
-    });
-  }
-
   warnOnLegacyReact();
-};
+}

@@ -4,10 +4,7 @@ lockfileVersion: '9.0'
 importers:
 
   .:
-    configDependencies:
-      pnpm-plugin-sku:
-        specifier: 0.0.3
-        version: 0.0.3
+    configDependencies: {}
     packageManagerDependencies:
       pnpm:
         specifier: 12.20.0
@@ -97,9 +94,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  pnpm-plugin-sku@0.0.3:
-    resolution: {integrity: sha512-XPcqT+jnn4oGgkUCMLSmlj3R367WTD6O8TlIufxAej7TfE28h4IOVWaJdqVWIq2QRqGoJxjCCXUhlT5Y0vIHaQ==}
-
   pnpm@12.20.0:
     resolution: {integrity: sha512-bMx0mXzO9OZ5mXiOGNv7+lg+KoSWaGaNtHB7aoMGZi9HFW5lAjKphb0+wkz5NkwaoVTTflHteqxiwc0eOvyAww==}
     engines: {node: '>=18'}
@@ -151,8 +145,6 @@ snapshots:
 
   '@pnpm/exe.win32-x64@12.20.0':
     optional: true
-
-  pnpm-plugin-sku@0.0.3: {}
 
   pnpm@12.20.0:
     optionalDependencies:
@@ -260,8 +252,6 @@ catalogs:
 
 overrides:
   esbuild: ~0.28.0
-
-pnpmfileChecksum: sha256-BJdU5A0PR48f+qVWdlca0zjt2m4OSJwKkKWHz8OgDE0=
 
 importers:
 
@@ -1550,15 +1540,9 @@ importers:
       fdir:
         specifier: ^6.1.1
         version: 6.5.0(picomatch@4.0.7)
-      pnpm-plugin-sku:
-        specifier: workspace:*
-        version: link:../pnpm-plugin
       prompts:
         specifier: ^2.4.2
         version: 2.4.2
-      yaml:
-        specifier: ^2.8.3
-        version: 2.9.1
     devDependencies:
       '@sku-private/test-utils':
         specifier: workspace:*
@@ -1959,6 +1943,9 @@ importers:
       webpack-node-externals:
         specifier: ^3.0.0
         version: 3.0.0
+      yaml:
+        specifier: ^2.8.3
+        version: 2.9.1
     devDependencies:
       '@sku-lib/rolldown-plugin-unassert':
         specifier: workspace:*
@@ -2182,16 +2169,19 @@ importers:
       package-manager-detector:
         specifier: ^0.2.11
         version: 0.2.11
-      semver:
-        specifier: ^7.6.3
-        version: 7.8.5
       wrap-ansi:
         specifier: ^9.0.0
         version: 9.0.2
+      yaml:
+        specifier: ^2.8.3
+        version: 2.9.1
     devDependencies:
-      '@types/semver':
-        specifier: ^7.5.8
-        version: 7.8.0
+      dedent:
+        specifier: ^1.5.1
+        version: 1.7.2(babel-plugin-macros@3.1.0)
+      fs-fixture:
+        specifier: ^2.6.0
+        version: 2.16.0
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

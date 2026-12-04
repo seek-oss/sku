@@ -1,3 +1,5 @@
+import 'braid-design-system/reset';
+
 import { hydrateRoot } from 'react-dom/client';
 
 import { App } from './App/App';

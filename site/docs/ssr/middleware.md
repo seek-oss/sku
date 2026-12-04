@@ -123,7 +123,7 @@ Other paths, including `/health`, `/healthz`, `/startupz`, `/livez/other`, and `
 Responses use `Content-Type: text/plain; charset=utf-8` and `Cache-Control: no-store`.
 Bodies are `ok` or `unavailable`.
 
-sku logs readiness state changes, such as `ready -> draining`, and does not log each probe.
+sku logs readiness state changes, such as `ready -> draining`, through [`logger`](./entries.md#logger) when configured (or `console.info` otherwise), and does not log each probe.
 
 These routes take no app callback.
 Use `onListen` for one-time startup work.

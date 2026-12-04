@@ -12,11 +12,11 @@ The server and client each **`export default`** an object from `defineServerEntr
 Routes export a named `routes` array.
 See [Routing](./routing.md).
 
-| Entry                   | Default path     | Role                                                    |
-| ----------------------- | ---------------- | ------------------------------------------------------- |
-| [Server](#server-entry) | `src/server.tsx` | Server configuration (onListen, onShutdown, middleware) |
-| [Client](#client-entry) | `src/client.tsx` | Hydrate-time configuration                              |
-| [Routes](#routes-entry) | `src/routes.tsx` | Route tree — see [Routing](./routing.md)                |
+| Entry                   | Default path     | Role                                                            |
+| ----------------------- | ---------------- | --------------------------------------------------------------- |
+| [Server](#server-entry) | `src/server.tsx` | Server configuration (onListen, onShutdown, logger, middleware) |
+| [Client](#client-entry) | `src/client.tsx` | Hydrate-time configuration                                      |
+| [Routes](#routes-entry) | `src/routes.tsx` | Route tree — see [Routing](./routing.md)                        |
 
 ## Server entry
 
@@ -273,6 +273,45 @@ export default server;
 ```ts
 type ServerEntry = {
   onShutdown?: () => void | Promise<void>;
+};
+```
+
+### logger
+
+Optional Pino-compatible logger for sku’s own SSR server runtime logs, on both `sku start` and the production server.
+When provided, sku routes readiness state transitions to `logger.info({ previous, next }, message)` and production shutdown and React render stream errors to `logger.error({ error }, message)`.
+When omitted, sku falls back to `console.info` and `console.error`.
+
+sku does not flush or close `logger` on shutdown; flush buffered logs from [`onShutdown`](#onshutdown).
+See [Logging → Server runtime logger](./logging.md#server-runtime-logger).
+
+```tsx
+import pino from 'pino';
+import { defineServerEntry } from 'sku/runtime';
+
+const logger = pino();
+
+const server = defineServerEntry({
+  logger,
+});
+
+export default server;
+```
+
+```ts
+type SkuServerLogFields = {
+  error?: unknown;
+  previous?: string;
+  next?: string;
+};
+
+type SkuServerLogger = {
+  info: (fields: SkuServerLogFields, message: string) => void;
+  error: (fields: SkuServerLogFields, message: string) => void;
+};
+
+type ServerEntry = {
+  logger?: SkuServerLogger;
 };
 ```
 

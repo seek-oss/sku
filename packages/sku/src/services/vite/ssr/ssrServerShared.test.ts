@@ -517,6 +517,92 @@ describe('createHtmlRenderMiddleware abort-before-write', () => {
     // Fetch Request is separate from Express req — not passed as the same object.
     expect(fetchRequest).not.toBe(expressReq);
   });
+
+  it('routes render stream onError to logger.error when logger is provided', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    const logger = { info: vi.fn(), error: vi.fn() };
+    const streamError = new Error('stream boom');
+    const render = vi.fn<RenderFunction>(
+      async (_request, _req, _assets, options) => {
+        options?.onError?.(streamError);
+        return createDocumentResult().result;
+      },
+    );
+
+    try {
+      const middleware = createHtmlRenderMiddleware({
+        render,
+        assets: { bootstrapModules: [], css: [], modulePreloads: [] },
+        cspEnabled: false,
+        cspExtraSources: {},
+        cspReportOnlyEnabled: false,
+        cspReportOnlyExtraSources: {},
+        logger,
+      });
+
+      await middleware(
+        {
+          protocol: 'http',
+          originalUrl: '/',
+          method: 'GET',
+          get: () => 'localhost',
+          headers: {},
+        } as unknown as Request,
+        createMockRes(),
+        vi.fn(),
+      );
+
+      expect(logger.error.mock.calls).toEqual([
+        [{ error: streamError }, 'Render stream error'],
+      ]);
+      expect(logger.info).not.toHaveBeenCalled();
+      expect(consoleError).not.toHaveBeenCalled();
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
+  it('falls back to console.error for render stream onError when logger is omitted', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    const streamError = new Error('stream fallback boom');
+    const render = vi.fn<RenderFunction>(
+      async (_request, _req, _assets, options) => {
+        options?.onError?.(streamError);
+        return createDocumentResult().result;
+      },
+    );
+
+    try {
+      const middleware = createHtmlRenderMiddleware({
+        render,
+        assets: { bootstrapModules: [], css: [], modulePreloads: [] },
+        cspEnabled: false,
+        cspExtraSources: {},
+        cspReportOnlyEnabled: false,
+        cspReportOnlyExtraSources: {},
+      });
+
+      await middleware(
+        {
+          protocol: 'http',
+          originalUrl: '/',
+          method: 'GET',
+          get: () => 'localhost',
+          headers: {},
+        } as unknown as Request,
+        createMockRes(),
+        vi.fn(),
+      );
+
+      expect(consoleError).toHaveBeenCalledWith(streamError);
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
 });
 
 describe('listen', () => {
@@ -1207,6 +1293,66 @@ describe('production server shutdown', () => {
     expect(reported.mock.calls[0]?.[0]).toMatchObject({
       message: 'flush failed',
     });
+  });
+
+  it('routes draining readiness transition and rejected onShutdown to logger', async () => {
+    const exit = mockExit();
+    const consoleInfo = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    const logger = { info: vi.fn(), error: vi.fn() };
+    const flushError = new Error('flush failed');
+
+    await startServer({
+      logger,
+      onShutdown: async () => {
+        throw flushError;
+      },
+    });
+
+    process.emit('SIGTERM');
+    await vi.waitFor(() => {
+      expect(exit).toHaveBeenCalledWith(1);
+    });
+
+    expect(exit).toHaveBeenCalledTimes(1);
+    expect(logger.info.mock.calls).toEqual([
+      [{ previous: 'starting', next: 'ready' }, 'readiness starting -> ready'],
+      [{ previous: 'ready', next: 'draining' }, 'readiness ready -> draining'],
+    ]);
+    expect(logger.error.mock.calls).toEqual([
+      [{ error: flushError }, 'Shutdown hook failed'],
+    ]);
+    expect(consoleInfo).not.toHaveBeenCalled();
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it('still clears the shutdown deadline and exits 1 when logger.error throws', async () => {
+    const exit = mockExit();
+    const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
+    const logger = {
+      info: vi.fn(),
+      error: vi.fn(() => {
+        throw new Error('logger closed');
+      }),
+    };
+
+    await startServer({
+      logger,
+      onShutdown: async () => {
+        throw new Error('flush failed');
+      },
+    });
+
+    process.emit('SIGTERM');
+    await vi.waitFor(() => {
+      expect(exit).toHaveBeenCalledWith(1);
+    });
+
+    expect(exit).toHaveBeenCalledTimes(1);
+    expect(logger.error).toHaveBeenCalledTimes(1);
+    expect(clearTimeoutSpy).toHaveBeenCalled();
   });
 });
 

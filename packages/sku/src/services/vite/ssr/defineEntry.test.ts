@@ -266,3 +266,39 @@ describe('async getClientContext / getReactContext inference', () => {
     expect(client.getRouterContext).toBeTypeOf('function');
   });
 });
+
+describe('defineServerEntry logger typing', () => {
+  it('accepts a Pino-shaped logger and a strict logger forbidding reserved keys', () => {
+    type PinoLogFn = {
+      <T extends object>(obj: T, msg?: string, ...args: unknown[]): void;
+      (msg: string, ...args: unknown[]): void;
+    };
+    const pinoLike: { info: PinoLogFn; error: PinoLogFn } = {
+      info: () => {},
+      error: () => {},
+    };
+
+    type StrictLogFields = {
+      env?: never;
+      service?: never;
+      version?: never;
+      err?: never;
+      error?: unknown;
+      [key: string]: unknown;
+    };
+    type StrictLogFn = {
+      (fields: StrictLogFields, msg: string): void;
+      (msg: string): void;
+    };
+    const strictLogger: { info: StrictLogFn; error: StrictLogFn } = {
+      info: () => {},
+      error: () => {},
+    };
+
+    const serverWithPino = defineServerEntry({ logger: pinoLike });
+    const serverWithStrict = defineServerEntry({ logger: strictLogger });
+
+    expect(serverWithPino.logger).toBe(pinoLike);
+    expect(serverWithStrict.logger).toBe(strictLogger);
+  });
+});

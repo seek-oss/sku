@@ -151,7 +151,7 @@ See [Providers](./providers.md#pass-values-into-react) and [Three value channels
 ### middleware
 
 `middleware` is Express middleware.
-sku runs it before SSR for each request.
+sku runs it before SSR for each request, except [`/livez` and `/readyz`](./middleware.md#probe-routes).
 See [Middleware](./middleware.md).
 
 ```ts
@@ -163,9 +163,14 @@ type ServerEntry = {
 ### onListen
 
 sku calls `onListen` once after it mounts middleware and HTML, and after `listen` succeeds (both `sku start` and production).
-Use it for readiness logging with the bound port, a longer keep-alive, or rare Express settings.
+Use it for startup logging with the bound port, a longer keep-alive, or rare Express settings.
 sku does not call it again on server-entry HMR.
 Omit it if you do not need a post-listen hook.
+
+`/readyz` returns 503 until `onListen` returns.
+After `onListen` returns, `/readyz` returns 200.
+`/livez` returns 200 as soon as the port is open.
+See [Probe routes](./middleware.md#probe-routes).
 
 Production sets `keepAliveTimeout` to 35 seconds before `onListen`.
 `sku start` does not set keep-alive.
@@ -202,15 +207,27 @@ type ServerEntry = {
 
 ### onShutdown
 
-Production registers one `SIGTERM` listener after `onListen` returns.
-`sku start` does not.
-On `SIGTERM`, production stops accepting connections, closes idle sockets, lets in-flight responses finish, closes their sockets, awaits `onShutdown`, and exits 0.
-A request that still arrives on an open socket during shutdown is served with `Connection: close`.
-If shutdown has not finished 25 seconds after `SIGTERM`, the process exits 1 and `onShutdown` does not run.
+Production registers one `SIGTERM` listener and one `SIGINT` listener after `onListen` returns.
+When either signal arrives, production runs these steps in order:
+
+1. Set [`/readyz`](./middleware.md#probe-routes) to return 503.
+   `/livez` still returns 200.
+2. Refuse new connections.
+3. Close idle sockets.
+4. Let in-flight responses finish.
+5. Close those sockets.
+6. Await `onShutdown`.
+7. Exit 0.
+
+A request that still arrives on an open socket during shutdown receives `Connection: close`.
+If shutdown does not finish within 25 seconds after `SIGTERM` or `SIGINT`, the process exits 1 and `onShutdown` does not run.
 Those 25 seconds assume the platform sends `SIGKILL` 30 seconds after `SIGTERM`.
 sku calls `process.exit`, so `beforeExit` handlers do not run.
 
-Production stops accepting new connections as soon as `SIGTERM` arrives.
+`sku start` does not run this drain.
+On `SIGTERM` or `SIGINT`, `sku start` sets `/readyz` to return 503 and then exits.
+
+Production refuses new connections as soon as `SIGTERM` or `SIGINT` arrives.
 Have the platform stop routing to the instance before it sends `SIGTERM`, for example with a Kubernetes `preStop` delay.
 On Kubernetes, `preStop` counts against the termination grace period, so raise the grace period by the length of the delay.
 

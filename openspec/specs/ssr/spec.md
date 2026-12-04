@@ -68,6 +68,53 @@ Consumers MUST use `sku start` and `sku build`.
 - **THEN** the process starts and can stream HTML Document responses
 - **AND** it does not fail with `ENOENT` opening `client/.vite/manifest.json`
 
+### Requirement: Production server output runs without the app's node_modules
+
+`sku build` for an SSR app MUST produce a `server/` directory that starts with `node server.mjs` when no `node_modules` directory is reachable from it.
+
+Node.js built-in modules MAY stay external.
+
+`sku start` MUST keep dependencies external.
+
+The server entry MUST be `server/server.mjs`, and every JavaScript file in `server/` MUST use the `.mjs` extension, so Node loads them as ES modules regardless of any `package.json` above `server/`.
+
+#### Scenario: Server starts from an isolated copy
+
+- **WHEN** a consumer runs `sku build` for an SSR app
+- **AND** copies `server/` to a directory with no `node_modules` in it or any parent directory
+- **AND** runs `node server.mjs` there with `PORT` set
+- **THEN** the process listens on `PORT`
+- **AND** a document request returns a streamed HTML response
+
+#### Scenario: Server starts under a CommonJS package.json
+
+- **WHEN** a consumer copies `server/` into a directory whose parent has a `package.json` with `"type": "commonjs"`
+- **AND** runs `node server.mjs` there with `PORT` set
+- **THEN** the process listens on `PORT`
+
+#### Scenario: Dependencies that are not compile packages are included
+
+- **WHEN** an SSR app's server graph imports a package that is not in `compilePackages`
+- **THEN** `sku build` includes that package's code in `server/`
+- **AND** the server output does not import it by bare specifier
+
+#### Scenario: Packages a sku-mounted plugin marks external are included
+
+- **WHEN** a plugin that sku mounts marks a package as external for SSR (for example a styling runtime)
+- **AND** the production server graph imports that package
+- **THEN** `sku build` includes that package's code in `server/`
+
+#### Scenario: One copy of React is bundled
+
+- **WHEN** sku's runtime and the app resolve different installed copies of React or React Router at build time
+- **THEN** the server output contains one copy of each
+- **AND** document requests render without hook errors
+
+#### Scenario: Start keeps dependencies external
+
+- **WHEN** a consumer runs `sku start` for an SSR app
+- **THEN** sku loads dependencies that are not compile packages from `node_modules`
+
 ### Requirement: Production Document bootstrap is the sku SSR client entry
 
 Production SSR MUST use the Vite client manifest chunk named `ssr-client` as the Document bootstrap module.
@@ -101,6 +148,29 @@ Default pipe is `onShellReady`.
 
 - **WHEN** the client hydrates an SSR response
 - **THEN** hydration targets the document root (not `#app` / `#root`)
+
+### Requirement: Production hydration waits for the modules the page was rendered with
+
+Before hydrating a production SSR page, the browser MUST run every module that sku resolved for that page's render. That means each matched route's `handle.moduleId` and, when `getLanguage` returns a language, that language's Vocab chunk. A `modulepreload` link alone MUST NOT count as loaded. Hydration MUST NOT replace server-rendered text with fallback text, and MUST NOT report a hydration mismatch.
+
+#### Scenario: Translated route hydrates from a standalone production server
+
+- **GIVEN** a Managed Data Mode SSR app with `languages` configured and `getLanguage` returning `en` or `fr`
+- **AND** the production build runs from a copy of the build output with no `node_modules`
+- **WHEN** a browser loads a translated route and hydrates
+- **THEN** the hydrated page shows the same translated text as the server HTML
+- **AND** the page reports no page errors or console errors
+
+#### Scenario: Page with no language or route modules still hydrates
+
+- **GIVEN** a production SSR page where `getLanguage` returns no language and no matched route has a `handle.moduleId`
+- **WHEN** a browser loads the page
+- **THEN** the client hydrates without waiting on any extra modules
+
+#### Scenario: Development is unaffected
+
+- **WHEN** `sku start` serves an SSR page without a client manifest
+- **THEN** the client hydrates without waiting on any extra modules
 
 ### Requirement: Stream and hydrate the app html
 
@@ -437,6 +507,214 @@ Omitting `onListen` MUST NOT be an error.
 
 - **WHEN** `sku start` reloads the server entry via HMR after the initial successful listen
 - **THEN** sku does not call `onListen` again for that process
+
+### Requirement: Production keep-alive timeout defaults to 35 seconds
+
+Before calling `onListen`, the production server MUST set `keepAliveTimeout` to 35000 and leave `headersTimeout` unchanged.
+
+#### Scenario: Production default
+
+- **WHEN** the production server has listened
+- **AND** `onListen` does not set `keepAliveTimeout`
+- **THEN** `keepAliveTimeout` is 35000
+- **AND** `headersTimeout` is 60000
+
+#### Scenario: onListen replaces the timeout
+
+- **WHEN** `onListen` sets `keepAliveTimeout` to 65000
+- **THEN** `keepAliveTimeout` is 65000 after `onListen` returns
+- **AND** `headersTimeout` is 60000
+
+### Requirement: sku start leaves keep-alive and SIGTERM to the app
+
+`sku start` MUST NOT set `keepAliveTimeout` or register a `SIGTERM` listener.
+
+#### Scenario: Development is unchanged
+
+- **WHEN** `sku start` has finished `onListen`
+- **AND** `onListen` set neither
+- **THEN** `keepAliveTimeout` is 5000
+- **AND** the process has no `SIGTERM` listener from sku
+
+### Requirement: Production server registers one SIGTERM listener
+
+After `onListen` returns, the production server MUST register exactly one `SIGTERM` listener.
+
+#### Scenario: Production registers one listener
+
+- **WHEN** the production server has finished `onListen`
+- **AND** the process had no `SIGTERM` listener
+- **THEN** the process has one `SIGTERM` listener
+
+#### Scenario: A repeated SIGTERM during onShutdown is ignored
+
+- **WHEN** the production server has received `SIGTERM`
+- **AND** the HTTP server has closed
+- **AND** `onShutdown` has not finished
+- **THEN** the process still has one `SIGTERM` listener
+- **AND** another `SIGTERM` does not call `onShutdown` again or end the process
+
+### Requirement: An existing SIGTERM listener fails startup
+
+When a `SIGTERM` listener exists after `onListen` returns, startup MUST fail with an error that points to `onShutdown`, in production and in `sku start`.
+`sku start` MUST ignore listeners that existed before it loaded the server entry, and listeners that `devServerMiddleware` registered.
+
+#### Scenario: A listener registered by the app or a dependency
+
+- **WHEN** a `SIGTERM` listener exists after `onListen` returns in production or `sku start`
+- **THEN** startup fails
+- **AND** the error says a dependency can register the listener
+- **AND** the error points to `onShutdown`
+- **AND** the error says to turn off a dependency's listener with the dependency's own option or function first
+- **AND** the error says to call `process.removeAllListeners('SIGTERM')` in `onListen` only when the dependency has neither
+
+#### Scenario: sku start ignores listeners that do not run in production
+
+- **WHEN** a `SIGTERM` listener existed before `sku start` loaded the server entry, or `devServerMiddleware` registered it
+- **AND** no other `SIGTERM` listener exists after `onListen` returns
+- **THEN** `sku start` listens
+
+### Requirement: Shutdown closes sockets that have no in-flight response
+
+On `SIGTERM`, the production server MUST stop accepting connections and close every socket that is idle after a finished response, without waiting for `keepAliveTimeout`.
+A socket that has connected and not sent a request MUST close without waiting for the client: at `SIGTERM` on Node 26, and once no response is in flight on Node 24.
+
+#### Scenario: Idle keep-alive does not hold the process
+
+- **WHEN** the production server receives `SIGTERM`
+- **AND** a socket is idle after a finished response
+- **THEN** that socket closes without waiting `keepAliveTimeout`
+
+#### Scenario: A connected socket with no request does not hold the process
+
+- **WHEN** the production server receives `SIGTERM` on Node 24 or Node 26
+- **AND** no response is in flight
+- **AND** a socket has connected and has not sent a request
+- **THEN** that socket closes without waiting for the client
+
+#### Scenario: Node 24 keeps a socket with no request until responses finish
+
+- **WHEN** the production server receives `SIGTERM` on Node 24
+- **AND** a response is in flight
+- **AND** a socket has connected and has not sent a request
+- **THEN** that socket stays open until no response is in flight, and then closes
+
+### Requirement: In-flight responses finish and then close
+
+On `SIGTERM`, the production server MUST let in-flight responses finish and then close their sockets without waiting for `keepAliveTimeout`.
+
+#### Scenario: Headers not yet sent
+
+- **WHEN** the production server receives `SIGTERM` during a response
+- **AND** that response has not sent headers
+- **THEN** the response tells the client the connection will close
+- **AND** the socket closes when the response finishes
+
+#### Scenario: Headers already sent
+
+- **WHEN** the production server receives `SIGTERM` during a response
+- **AND** that response has already sent headers
+- **THEN** the response finishes
+- **AND** the socket closes when the response finishes
+
+#### Scenario: A request arrives during shutdown
+
+- **WHEN** the production server has received `SIGTERM`
+- **AND** a socket that is still open sends a request
+- **THEN** the server responds
+- **AND** the response tells the client the connection will close
+- **AND** the socket closes when the response finishes
+
+### Requirement: Shutdown awaits onShutdown
+
+After in-flight responses finish, the production server MUST await `onShutdown` when the server entry defines it, and exit 1 when it throws or rejects.
+
+#### Scenario: onShutdown runs after responses finish
+
+- **WHEN** the server entry defines `onShutdown`
+- **AND** the production server receives `SIGTERM`
+- **THEN** `onShutdown` runs after in-flight responses finish
+- **AND** the process exits 0
+
+#### Scenario: onShutdown failure exits 1
+
+- **WHEN** `onShutdown` throws or rejects
+- **THEN** the error is reported
+- **AND** the process exits 1
+
+### Requirement: Shutdown exits 1 after 25 seconds
+
+The production server MUST exit 1 when shutdown has not finished 25 seconds after `SIGTERM`.
+
+#### Scenario: A response never finishes
+
+- **WHEN** the production server receives `SIGTERM`
+- **AND** an in-flight response has not finished 25 seconds later
+- **THEN** the process exits 1
+- **AND** `onShutdown` has not run
+
+#### Scenario: The deadline does not delay a clean exit
+
+- **WHEN** the production server receives `SIGTERM`
+- **AND** shutdown finishes before 25 seconds
+- **THEN** the process exits 0 without waiting for the deadline
+
+### Requirement: Docs show the two onShutdown flush shapes
+
+The logging docs MUST show one worked example of a flush that returns a promise and one of a flush that takes a callback.
+Each example MUST finish inside the 25 second deadline and MUST NOT call `process.exit`.
+
+#### Scenario: Both flush shapes are shown
+
+- **WHEN** an app reads the logging docs for shutdown
+- **THEN** the docs show a promise flush and a callback flush from `onShutdown`
+- **AND** neither example calls `process.exit`
+
+### Requirement: Docs show an OpenTelemetry promise flush
+
+The promise example MUST start an OpenTelemetry tracer provider and call its `shutdown()` from `onShutdown`.
+
+#### Scenario: An app uses OpenTelemetry
+
+- **WHEN** an app reads the logging docs for shutdown
+- **AND** the app uses OpenTelemetry
+- **THEN** the docs show how to start a tracer provider
+- **AND** the docs show an `onShutdown` that calls `shutdown()` within the 25 second deadline
+- **AND** the docs name `@opentelemetry/sdk-node`, `@opentelemetry/sdk-metrics`, and `@opentelemetry/sdk-logs` as the same call
+
+### Requirement: Docs show a hot-shots callback flush
+
+The callback example MUST wrap `hot-shots` `client.close(callback)` in a promise returned from `onShutdown`.
+
+#### Scenario: An app uses hot-shots
+
+- **WHEN** an app reads the logging docs for shutdown
+- **AND** the app uses `hot-shots`
+- **THEN** the docs show an `onShutdown` that resolves when `client.close(callback)` calls back
+
+#### Scenario: An app uses Pino with a buffering destination
+
+- **WHEN** an app reads the logging docs for shutdown
+- **AND** the app uses Pino with a buffering destination
+- **THEN** the docs name `logger.flush(callback)` as the same shape as `hot-shots`
+
+### Requirement: Docs describe the dd-trace and LaunchDarkly flushes
+
+The docs MUST describe the `dd-trace` and `@launchdarkly/node-server-sdk` flushes in prose, without another worked example.
+
+#### Scenario: An app uses dd-trace
+
+- **WHEN** an app reads the logging docs for shutdown
+- **AND** the app uses `dd-trace`
+- **THEN** the docs say that `dd-trace` has no trace flush that resolves when the agent has the spans
+- **AND** the docs say to call `tracer.dogstatsd.flush()` and wait out one trace flush interval within the 25 second deadline
+- **AND** the docs do not call `process.exit` from that flush
+
+#### Scenario: An app uses LaunchDarkly
+
+- **WHEN** an app reads the logging docs for shutdown
+- **AND** the app uses `@launchdarkly/node-server-sdk`
+- **THEN** the docs say to await `flush()` before calling `close()`
 
 ### Requirement: expressTrustProxy opts into Express trust proxy hop count 1
 
@@ -990,17 +1268,19 @@ Docs MUST NOT claim sku renders the HTML document element tree.
 
 Deploy-to-production docs MUST cover:
 
-- production entry `node dist/server/server.js` and sibling build `client/` + `server/` layout
+- production entry `node dist/server/server.mjs` and sibling build `client/` + `server/` layout
+- that `server/` is self-contained: it starts with `node server.mjs` without `node_modules` or a package install
+- that `server/server.mjs`, the baked server-local manifest inside `server/`, and the `PORT` environment variable are the stable deploy contract
 - that Document asset URLs come from a baked server-local Vite client manifest (server starts without sibling `client/`)
 - that productionised services SHOULD host hashed `client/` assets via reverse proxy or persistent storage, not from the Node process
 - that shipping sibling `client/` so Node can `express.static` them is standalone / experimentation only
-- that the production Node deploy MUST include runtime `node_modules` (or an equivalent production install) alongside `server/`
 - relative `publicPath` only (no absolute / CDN asset base)
 
 #### Scenario: Deploy docs cover runtime package and asset hosting
 
 - **WHEN** a reader opens SSR deploy-to-production docs
-- **THEN** docs state the production Node deploy needs `server/` plus runtime `node_modules` (or equivalent)
+- **THEN** docs state that `server/` starts with `node server.mjs` without `node_modules` or a package install
+- **AND** docs list `server/server.mjs`, the server-local manifest, and `PORT` as the deploy contract
 - **AND** docs recommend reverse proxy / persistent storage for hashed `client/` assets
 - **AND** docs describe sibling `client/` + Node `express.static` as standalone / experimentation only
 - **AND** docs state the server starts without sibling `client/` once the baked manifest is present
@@ -1028,11 +1308,11 @@ Migrating docs MUST cover:
 - webpack dual-port (`port` + `serverPort`) vs SSR single `port`
 - `serverPort` is rejected for SSR
 - production still honours `PORT`
-- production entry path `node dist/server/server.js` and sibling `client/` + `server/` layout
+- production entry path `node dist/server/server.mjs` and sibling `client/` + `server/` layout
 - that Document assets resolve from a baked server-local manifest (no sibling `client/` required to start)
 - that productionised deploys host `client/` via reverse proxy / persistent storage
 - Node `express.static` of sibling `client/` is standalone / experimentation only
-- that production Node deploys must include runtime `node_modules` (or equivalent) with `server/`
+- that production Node deploys need only `server/`, without runtime `node_modules` (unlike webpack SSR)
 - that when Node static is mounted, it serves under `publicPath` **before** server-entry `middleware`
 - CJS interop for `sku start`
 - Express 4 typing alignment, shared with webpack SSR
@@ -1093,8 +1373,9 @@ Migrating docs MUST cover:
 - **THEN** docs explain webpack dual-port → SSR single `port`
 - **AND** docs state to drop `serverPort`
 - **AND** docs state `PORT` still overrides production
-- **AND** docs state the production server entry is `dist/server/server.js` with sibling `client/` and `server/` build outputs
+- **AND** docs state the production server entry is `dist/server/server.mjs` with sibling `client/` and `server/` build outputs
 - **AND** docs state Document assets resolve from a baked server-local manifest
+- **AND** docs state the production deploy needs only `server/`, without runtime `node_modules`
 - **AND** docs recommend hosting hashed assets outside Node for productionised deploys
 - **AND** docs note optional Node static of sibling `client/` under `publicPath` before server-entry middleware for standalone use
 

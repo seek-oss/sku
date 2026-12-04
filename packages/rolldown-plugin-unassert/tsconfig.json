@@ -9,5 +9,6 @@
     "noUncheckedIndexedAccess": true
   },
   "include": ["src", "benchmark"],
-  "exclude": ["benchmark/.generated-*"]
+  "exclude": ["benchmark/.generated-*"],
+  "references": [{ "path": "../oxc-raw-transfer" }]
 }

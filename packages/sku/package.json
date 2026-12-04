@@ -1,6 +1,6 @@
 {
   "name": "sku",
-  "version": "16.7.0",
+  "version": "16.9.0",
   "description": "Front-end development toolkit, powered by Webpack, Babel, Vanilla Extract and Jest",
   "types": "./dist/index.d.mts",
   "bin": {
@@ -148,7 +148,7 @@
     "mini-css-extract-plugin": "^2.6.1",
     "node-html-parser": "^7.0.1",
     "obug": "catalog:",
-    "oxc-parser": "^0.158.0",
+    "oxc-parser": "catalog:",
     "path-to-regexp": "^8.4.2",
     "picomatch": "^4.0.4",
     "postcss": "^8.5.8",

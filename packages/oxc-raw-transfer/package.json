@@ -1,0 +1,25 @@
+{
+  "name": "@sku-lib/oxc-raw-transfer",
+  "version": "0.0.0",
+  "description": "Parses with the raw transfer of oxc-parser when the OS can allocate its buffer, and falls back when it cannot",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/seek-oss/sku.git",
+    "directory": "packages/oxc-raw-transfer"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "oxc-parser": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vitest": "catalog:"
+  },
+  "private": true,
+  "main": "src/index.ts"
+}

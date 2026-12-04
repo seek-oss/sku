@@ -1,11 +1,7 @@
 /* eslint-disable no-param-reassign -- the transform mutates the AST nodes it is given */
 import MagicString, { type SourceMap } from 'magic-string';
-import {
-  parseSync,
-  rawTransferSupported,
-  visitorKeys,
-  type ParserOptions,
-} from 'oxc-parser';
+import { parse } from '@sku-lib/oxc-raw-transfer';
+import { visitorKeys, type ParserOptions } from 'oxc-parser';
 
 export interface UnassertOptions {
   /**
@@ -60,6 +56,7 @@ export interface TransformOptions {
    * Use the experimental raw transfer of oxc-parser to build the AST.
    * Raw transfer is much faster.
    * The plugin ignores this option if the runtime does not support raw transfer.
+   * The plugin also does not use raw transfer if the OS cannot allocate the 6 GiB of virtual memory that it needs.
    * @default true
    */
   rawTransfer?: boolean;
@@ -517,16 +514,12 @@ class Remover {
 /**
  * Returns the search terms for the configured variables.
  * Each pattern that the plugin can remove contains a search term in its own source range.
- * A search term is the root of a configured variable, or `assert` for `console.assert`.
- * An escape sequence can spell a name, because a backslash can produce a letter.
- * Examples are `\u0061`, `\x61`, and `'\a'` in a string.
- * Thus a backslash is also a search term.
+ * A search term is a configured variable in its entirety, or `console.assert`.
+ * The plugin does not find a name that is not written as one unbroken string,
+ * such as `console['assert']`, `console?.assert`, or `\u0061ssert(x)`.
  */
 export function assertionSearchTerms(variables: readonly string[]): string[] {
-  const roots = variables.map((variable) =>
-    variable.replace(/\..*$/, '').replace(/^#/, ''),
-  );
-  return [...new Set([...roots, 'assert', '\\'])].filter(Boolean);
+  return [...new Set([...variables, 'console.assert'])].filter(Boolean);
 }
 
 /**
@@ -571,10 +564,6 @@ function containsOffset(
   const firstOffsetFromStart = offsets[low];
   return firstOffsetFromStart !== undefined && firstOffsetFromStart < end;
 }
-
-// Raw transfer skips the JSON round trip when building the JS AST. It's experimental and
-// untyped. (`experimentalLazy` is faster still, but exposes oxc's internal node types, not ESTree.)
-const isRawTransferSupported = rawTransferSupported();
 
 const visitorKeysByType = visitorKeys as Record<
   string,
@@ -634,14 +623,15 @@ export function transform(
     return null;
   }
 
-  const result = parseSync(filename, code, {
-    lang: transformOptions.language,
-    sourceType: transformOptions.sourceType,
-    ...(isRawTransferSupported &&
-      transformOptions.rawTransfer !== false && {
-        experimentalRawTransfer: true,
-      }),
-  });
+  const result = parse(
+    filename,
+    code,
+    {
+      lang: transformOptions.language,
+      sourceType: transformOptions.sourceType,
+    },
+    transformOptions.rawTransfer,
+  );
 
   const fatal = result.errors.find((error) => error.severity === 'Error');
   if (fatal) {

@@ -278,12 +278,19 @@ type ServerEntry = {
 
 ### logger
 
-Optional Pino-compatible logger for sku’s own SSR server runtime logs, on both `sku start` and the production server.
-When provided, sku routes readiness state transitions to `logger.info({ previous, next }, message)` and production shutdown and React render stream errors to `logger.error({ error }, message)`.
-When omitted, sku falls back to `console.info` and `console.error`.
+Pass an optional Pino-compatible logger for logs from the SSR server.
+It applies to `sku start` and the production server.
 
-sku does not flush or close `logger` on shutdown; flush buffered logs from [`onShutdown`](#onshutdown).
-See [Logging → Server runtime logger](./logging.md#server-runtime-logger).
+When you pass `logger`, sku sends:
+
+- Readiness state changes to `logger.info({ previous, next }, message)`.
+- Production shutdown errors and React stream errors to `logger.error({ error }, message)`.
+
+When you omit `logger`, sku uses `console.info` and `console.error`.
+
+sku does not flush or close `logger` during shutdown.
+Flush buffered logs in [`onShutdown`](#onshutdown).
+See [Logging → Server logger](./logging.md#server-logger).
 
 ```tsx
 import pino from 'pino';

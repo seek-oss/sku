@@ -10,24 +10,24 @@
 Your app controls logging.
 Wire it where the event happens:
 
-| Layer                     | Where                     | For                                                                     |
-| ------------------------- | ------------------------- | ----------------------------------------------------------------------- |
-| Express middleware        | Server entry `middleware` | Each HTTP request and response                                          |
-| Server `logger`           | Server entry              | sku server runtime logs (readiness transitions, shutdown/render errors) |
-| Server `instrumentations` | Server entry              | Server-side loaders, actions, and route middleware                      |
-| Client `instrumentations` | Client entry              | Client navigations, fetches, and loaders                                |
-| `onListen`                | Server entry              | Server start (bound port, readiness)                                    |
-| `onShutdown`              | Server entry              | Flush buffered logs and telemetry                                       |
+| Layer                     | Where                     | For                                                         |
+| ------------------------- | ------------------------- | ----------------------------------------------------------- |
+| Express middleware        | Server entry `middleware` | Each HTTP request and response                              |
+| Server `logger`           | Server entry              | Server logs (readiness changes, shutdown and stream errors) |
+| Server `instrumentations` | Server entry              | Server-side loaders, actions, and route middleware          |
+| Client `instrumentations` | Client entry              | Client navigations, fetches, and loaders                    |
+| `onListen`                | Server entry              | Server start (bound port, readiness)                        |
+| `onShutdown`              | Server entry              | Flush buffered logs and telemetry                           |
 
 For whole-request access logs, use Express [middleware](./middleware.md#server-entry-middleware).
 
-## Server runtime logger
+## Server logger
 
-Pass a Pino-compatible `logger` on [`defineServerEntry`](./entries.md#logger) so sku’s server runtime logs use your structured logger instead of `console.info` and `console.error`:
+Pass a Pino-compatible `logger` to [`defineServerEntry`](./entries.md#logger) to route sku’s server logs to your structured logger:
 
-- Readiness state transitions call `logger.info({ previous, next }, 'readiness <previous> -> <next>')`.
+- Readiness state changes call `logger.info({ previous, next }, 'readiness <previous> -> <next>')`.
 - Production shutdown errors call `logger.error({ error }, message)`.
-- React render stream `onError` callbacks call `logger.error({ error }, 'Render stream error')`.
+- React stream `onError` callbacks call `logger.error({ error }, 'Render stream error')`.
 
 ```tsx
 // src/server.tsx
@@ -46,8 +46,9 @@ const server = defineServerEntry({
 export default server;
 ```
 
-Both plain Pino instances and stricter Pino wrappers that disallow reserved field names (such as `err`, `env`, or `service`) assign directly to `logger` without an adapter.
-When `logger` is omitted, sku writes readiness transitions with `console.info` and shutdown and render stream errors with `console.error`.
+Plain Pino instances assign directly to `logger` with no adapter.
+Pino wrappers that forbid reserved field names (such as `err`, `env`, or `service`) also assign directly.
+When you omit `logger`, sku uses `console.info` for readiness changes and `console.error` for shutdown and stream errors.
 
 ## React Router instrumentations
 

@@ -60,5 +60,5 @@ export default {
   pathAliases: {},
   dangerouslySetViteConfig: undefined,
   dangerouslySetVitestConfig: defaultDecorator,
-  vitePlugins: [],
+  dangerouslySetVitePlugins: [],
 } satisfies CompleteSkuConfig;

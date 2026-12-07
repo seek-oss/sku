@@ -994,29 +994,29 @@ Product / Migrating / `configuration.md` docs MUST state that the option is unsu
 - **THEN** docs state that SSR does not support the option
 - **AND** docs direct exceptional Vite customisation use-cases to sku-support
 
-### Requirement: SSR rejects vitePlugins
+### Requirement: SSR rejects dangerouslySetVitePlugins
 
-SSR MUST NOT support `vitePlugins`.
+SSR MUST NOT support `dangerouslySetVitePlugins`.
 
 Sku opens escape hatches only for known best-practice needs.
 
 When that option is set, config validation MUST hard-error and point consumers to sku-support channels with their use-case.
 
-Sku MUST NOT mount consumer `vitePlugins` on the SSR plugin graph.
+Sku MUST NOT mount consumer `dangerouslySetVitePlugins` on the SSR plugin graph.
 
-Static Vite MAY keep existing `vitePlugins` behaviour.
+Static Vite MAY keep existing `dangerouslySetVitePlugins` behaviour.
 
 Product / Migrating / `configuration.md` docs MUST state that the option is unsupported for SSR and that exceptional Vite customisation needs should go through support first.
 
-#### Scenario: vitePlugins rejected for SSR
+#### Scenario: dangerouslySetVitePlugins rejected for SSR
 
-- **WHEN** an SSR app sets `vitePlugins`
+- **WHEN** an SSR app sets `dangerouslySetVitePlugins`
 - **THEN** config validation fails
 - **AND** the error points consumers to sku-support channels
 
-#### Scenario: Docs state vitePlugins unsupported for SSR
+#### Scenario: Docs state dangerouslySetVitePlugins unsupported for SSR
 
-- **WHEN** a reader opens SSR product, Migrating, or `configuration.md` docs for `vitePlugins`
+- **WHEN** a reader opens SSR product, Migrating, or `configuration.md` docs for `dangerouslySetVitePlugins`
 - **THEN** docs state that SSR does not support the option
 - **AND** docs direct exceptional Vite customisation use-cases to sku-support
 
@@ -1258,10 +1258,10 @@ Docs MUST NOT claim sku renders the HTML document element tree.
 - **THEN** docs state that SSR does not support `dangerouslySetViteConfig`
 - **AND** docs direct exceptional Vite customisation use-cases to sku-support
 
-#### Scenario: Docs discourage vitePlugins for SSR
+#### Scenario: Docs discourage dangerouslySetVitePlugins for SSR
 
-- **WHEN** a reader opens SSR product or Migrating docs (and `configuration.md` for `vitePlugins`)
-- **THEN** docs state that SSR does not support `vitePlugins`
+- **WHEN** a reader opens SSR product or Migrating docs (and `configuration.md` for `dangerouslySetVitePlugins`)
+- **THEN** docs state that SSR does not support `dangerouslySetVitePlugins`
 - **AND** docs direct exceptional Vite customisation use-cases to sku-support
 
 ### Requirement: Deploy-to-production docs cover SSR runtime layout
@@ -1323,7 +1323,7 @@ Migrating docs MUST cover:
 - moving off config `public` / the public assets folder
 - import assets in modules instead of the public folder
 - public-folder pattern is discouraged
-- that `dangerouslySetViteConfig` and `vitePlugins` are unsupported for SSR
+- that `dangerouslySetViteConfig` and `dangerouslySetVitePlugins` are unsupported for SSR
 - hard-error when those options are set
 - raise those use-cases via sku-support
 - keeping server-only loader modules out of the client-imported route graph

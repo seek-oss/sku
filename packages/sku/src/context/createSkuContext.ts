@@ -212,7 +212,7 @@ export const createSkuContext = async ({
   const tsconfigDecorator = skuConfig.dangerouslySetTSConfig;
   const viteDecorator = skuConfig.dangerouslySetViteConfig;
   const vitestDecorator = skuConfig.dangerouslySetVitestConfig;
-  const vitePlugins = skuConfig.vitePlugins;
+  const dangerouslySetVitePlugins = skuConfig.dangerouslySetVitePlugins;
   const eslintIgnore = skuConfig.eslintIgnore;
   const routes = normalizedRoutes;
   const environments = skuConfig.environments;
@@ -296,7 +296,7 @@ export const createSkuContext = async ({
     tsconfigDecorator,
     viteDecorator,
     vitestDecorator,
-    vitePlugins,
+    dangerouslySetVitePlugins,
     eslintIgnore,
     pathAliases,
     routes,

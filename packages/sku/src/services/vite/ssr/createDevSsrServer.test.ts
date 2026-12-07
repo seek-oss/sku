@@ -175,34 +175,24 @@ describe('mountStartSsrMiddleware', () => {
     const consoleInfo = vi.spyOn(console, 'info').mockImplementation(() => {});
     const logger = { info: vi.fn(), error: vi.fn() };
 
-    try {
-      const app = express();
-      const { markReady, markDraining } = mountStartSsrMiddleware({
-        app,
-        viteMiddlewares,
-        logger,
-        htmlMiddleware: (_req, res) => {
-          res.status(200).type('text/html').send('<!DOCTYPE html>');
-        },
-      });
+    const app = express();
+    const { markReady, markDraining } = mountStartSsrMiddleware({
+      app,
+      viteMiddlewares,
+      logger,
+      htmlMiddleware: (_req, res) => {
+        res.status(200).type('text/html').send('<!DOCTYPE html>');
+      },
+    });
 
-      markReady();
-      markDraining();
+    markReady();
+    markDraining();
 
-      expect(logger.info.mock.calls).toEqual([
-        [
-          { previous: 'starting', next: 'ready' },
-          'readiness starting -> ready',
-        ],
-        [
-          { previous: 'ready', next: 'draining' },
-          'readiness ready -> draining',
-        ],
-      ]);
-      expect(logger.error).not.toHaveBeenCalled();
-      expect(consoleInfo).not.toHaveBeenCalled();
-    } finally {
-      consoleInfo.mockRestore();
-    }
+    expect(logger.info.mock.calls).toEqual([
+      [{ previous: 'starting', next: 'ready' }, 'readiness starting -> ready'],
+      [{ previous: 'ready', next: 'draining' }, 'readiness ready -> draining'],
+    ]);
+    expect(logger.error).not.toHaveBeenCalled();
+    expect(consoleInfo).not.toHaveBeenCalled();
   });
 });

@@ -531,37 +531,33 @@ describe('createHtmlRenderMiddleware abort-before-write', () => {
       },
     );
 
-    try {
-      const middleware = createHtmlRenderMiddleware({
-        render,
-        assets: { bootstrapModules: [], css: [], modulePreloads: [] },
-        cspEnabled: false,
-        cspExtraSources: {},
-        cspReportOnlyEnabled: false,
-        cspReportOnlyExtraSources: {},
-        logger,
-      });
+    const middleware = createHtmlRenderMiddleware({
+      render,
+      assets: { bootstrapModules: [], css: [], modulePreloads: [] },
+      cspEnabled: false,
+      cspExtraSources: {},
+      cspReportOnlyEnabled: false,
+      cspReportOnlyExtraSources: {},
+      logger,
+    });
 
-      await middleware(
-        {
-          protocol: 'http',
-          originalUrl: '/',
-          method: 'GET',
-          get: () => 'localhost',
-          headers: {},
-        } as unknown as Request,
-        createMockRes(),
-        vi.fn(),
-      );
+    await middleware(
+      {
+        protocol: 'http',
+        originalUrl: '/',
+        method: 'GET',
+        get: () => 'localhost',
+        headers: {},
+      } as unknown as Request,
+      createMockRes(),
+      vi.fn(),
+    );
 
-      expect(logger.error.mock.calls).toEqual([
-        [{ error: streamError }, 'Render stream error'],
-      ]);
-      expect(logger.info).not.toHaveBeenCalled();
-      expect(consoleError).not.toHaveBeenCalled();
-    } finally {
-      consoleError.mockRestore();
-    }
+    expect(logger.error.mock.calls).toEqual([
+      [{ error: streamError }, 'Render stream error'],
+    ]);
+    expect(logger.info).not.toHaveBeenCalled();
+    expect(consoleError).not.toHaveBeenCalled();
   });
 
   it('falls back to console.error for render stream onError when logger is omitted', async () => {
@@ -576,32 +572,28 @@ describe('createHtmlRenderMiddleware abort-before-write', () => {
       },
     );
 
-    try {
-      const middleware = createHtmlRenderMiddleware({
-        render,
-        assets: { bootstrapModules: [], css: [], modulePreloads: [] },
-        cspEnabled: false,
-        cspExtraSources: {},
-        cspReportOnlyEnabled: false,
-        cspReportOnlyExtraSources: {},
-      });
+    const middleware = createHtmlRenderMiddleware({
+      render,
+      assets: { bootstrapModules: [], css: [], modulePreloads: [] },
+      cspEnabled: false,
+      cspExtraSources: {},
+      cspReportOnlyEnabled: false,
+      cspReportOnlyExtraSources: {},
+    });
 
-      await middleware(
-        {
-          protocol: 'http',
-          originalUrl: '/',
-          method: 'GET',
-          get: () => 'localhost',
-          headers: {},
-        } as unknown as Request,
-        createMockRes(),
-        vi.fn(),
-      );
+    await middleware(
+      {
+        protocol: 'http',
+        originalUrl: '/',
+        method: 'GET',
+        get: () => 'localhost',
+        headers: {},
+      } as unknown as Request,
+      createMockRes(),
+      vi.fn(),
+    );
 
-      expect(consoleError).toHaveBeenCalledWith(streamError);
-    } finally {
-      consoleError.mockRestore();
-    }
+    expect(consoleError).toHaveBeenCalledWith(streamError);
   });
 });
 
@@ -1155,7 +1147,6 @@ describe('production server shutdown', () => {
       expect(livez.endsWith('ok')).toBe(true);
       expect(info).toHaveBeenCalledTimes(1);
       expect(info).toHaveBeenCalledWith('readiness ready -> draining');
-      info.mockRestore();
 
       await finishSlow();
       await vi.waitFor(() => {
@@ -1330,6 +1321,19 @@ describe('production server shutdown', () => {
 
   it('still clears the shutdown deadline and exits 1 when logger.error throws', async () => {
     const exit = mockExit();
+    const realSetTimeout = globalThis.setTimeout;
+    let deadlineHandle: ReturnType<typeof setTimeout> | undefined;
+    vi.spyOn(globalThis, 'setTimeout').mockImplementation(((
+      callback: (...args: unknown[]) => void,
+      delay?: number,
+      ...args: unknown[]
+    ) => {
+      const handle = realSetTimeout(callback, delay, ...args);
+      if (delay === 25_000) {
+        deadlineHandle = handle;
+      }
+      return handle;
+    }) as typeof setTimeout);
     const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
     const logger = {
       info: vi.fn(),
@@ -1352,7 +1356,8 @@ describe('production server shutdown', () => {
 
     expect(exit).toHaveBeenCalledTimes(1);
     expect(logger.error).toHaveBeenCalledTimes(1);
-    expect(clearTimeoutSpy).toHaveBeenCalled();
+    expect(deadlineHandle).toBeDefined();
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(deadlineHandle);
   });
 });
 

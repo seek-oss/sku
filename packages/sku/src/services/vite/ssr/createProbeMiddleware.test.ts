@@ -6,10 +6,6 @@ import {
 } from './createProbeMiddleware.js';
 
 describe('createProbeMiddleware', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('logs readiness transitions through logger.info when logger is provided', () => {
     const consoleInfo = vi.spyOn(console, 'info').mockImplementation(() => {});
     const logger = { info: vi.fn(), error: vi.fn() };
@@ -63,7 +59,6 @@ describe('bindProbeDrainSignals', () => {
     expect(markDraining).toHaveBeenCalledTimes(1);
     expect(kill).toHaveBeenCalledWith(process.pid, 'SIGINT');
     expect(process.listenerCount('SIGINT')).toBe(0);
-    kill.mockRestore();
   });
 
   it('leaves an existing SIGTERM listener to exit the process', () => {
@@ -84,6 +79,5 @@ describe('bindProbeDrainSignals', () => {
     expect(other).toHaveBeenCalledTimes(1);
     expect(kill).not.toHaveBeenCalled();
     expect(process.listenerCount('SIGTERM')).toBe(2);
-    kill.mockRestore();
   });
 });

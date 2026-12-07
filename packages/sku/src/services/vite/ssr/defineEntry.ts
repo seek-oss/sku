@@ -6,7 +6,13 @@ import type {
 } from 'react-router';
 
 import type { ClientContextOf, SiteOf } from './entryTypeExtractors.js';
-import type { JsonValue, SkuMiddleware, SkuOnListen } from './types.js';
+import type {
+  JsonValue,
+  SkuMiddleware,
+  SkuOnListen,
+  SkuOnShutdown,
+  SkuServerLogger,
+} from './types.js';
 
 export type ServerEntryBody<
   Site extends string = string,
@@ -43,6 +49,20 @@ export type ServerEntryBody<
    * (start + production). Not re-fired on server-entry HMR.
    */
   onListen?: SkuOnListen;
+  /**
+   * Called with no arguments after in-flight responses finish during production
+   * shutdown. Not called from `sku start`. Runs inside the 25 second shutdown
+   * deadline. A throw or rejection exits 1. Do not call `process.exit`.
+   */
+  onShutdown?: SkuOnShutdown;
+  /**
+   * Optional structured logger (`SkuServerLogger`) for sku's SSR server
+   * runtime logs (readiness transitions, shutdown errors, and render stream
+   * errors). Accepts `@seek/logger`, Pino with `errorKey: 'error'`, or any
+   * `{ info(fields, message), error(fields, message) }` logger. Falls back to
+   * `console.info` and `console.error` when omitted.
+   */
+  logger?: SkuServerLogger;
   /**
    * Optional React Router route-level instrumentations forwarded into `createStaticHandler` at module init.
    */

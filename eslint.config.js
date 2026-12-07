@@ -22,6 +22,7 @@ export default [
       '**/templates/',
       'fixtures/**/*',
       '**/__testfixtures__/**',
+      'packages/rolldown-plugin-unassert/benchmark/.generated-*/**',
       '**/@loadable/**/*',
       'site/.vitepress/cache/',
       'site/.vitepress/dist/',

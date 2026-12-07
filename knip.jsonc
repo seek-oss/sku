@@ -31,9 +31,14 @@
     ".": {
       // Used in the renovate config
       "ignoreDependencies": ["renovate-config-seek"],
+      // Resolved relative to the benchmark vitest project root
+      "ignoreUnresolved": ["./benchmark/global-setup.ts"],
     },
     "packages/sku": {
       "ignoreDependencies": [
+        // Runtime dependencies of the bundled private `@sku-lib/rolldown-plugin-unassert` package
+        "magic-string",
+        "oxc-parser",
         // Private package installed by consumers
         "@seek/sku-telemetry",
         // Used indirectly by webpack for minification
@@ -57,6 +62,11 @@
     "packages/babel-plugin-display-name": {
       // Dep is referenced as a string
       "ignoreDependencies": ["@babel/preset-react"],
+    },
+    "packages/rolldown-plugin-unassert": {
+      "entry": ["benchmark/*.bench.ts"],
+      // Used by the plugin tests as externals of the virtual modules
+      "ignoreDependencies": ["assert", "tiny-invariant"],
     },
     "tests": {
       "entry": ["**/*.test.ts"],

@@ -50,7 +50,7 @@ export const preloadHref = (
     ) {
       warnedWithoutRouteTree = true;
       warn(
-        'sku: usePreloadRoute did no work because no route tree is registered. Intent preloading is only available in SSR apps (\'buildType: "ssr"\').',
+        '[sku] usePreloadRoute did no work because no route tree is registered. Intent preloading is only available in SSR apps (\'buildType: "ssr"\').',
       );
     }
     return;

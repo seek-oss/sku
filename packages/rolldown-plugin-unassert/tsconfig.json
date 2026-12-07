@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.package.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "lib": ["es2023", "dom"],
+    "types": ["node"],
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["src", "benchmark"],
+  "exclude": ["benchmark/.generated-*"],
+  "references": [{ "path": "../oxc-raw-transfer" }]
+}

@@ -22,7 +22,7 @@ import {
   type SsrServerModule,
   type SsrServerResult,
 } from './ssrServerShared.js';
-import type { RenderAssets, SkuMiddleware } from './types.js';
+import type { RenderAssets, SkuMiddleware, SkuServerLogger } from './types.js';
 
 const log = createDebug('sku:vite-ssr:dev-server');
 const require = createRequire(import.meta.url);
@@ -33,14 +33,16 @@ export const mountStartSsrMiddleware = ({
   loadDevServerMiddleware,
   consumerMiddleware,
   htmlMiddleware,
+  logger,
 }: {
   app: Express;
   viteMiddlewares: RequestHandler;
   loadDevServerMiddleware?: (app: Express) => void;
   consumerMiddleware?: SkuMiddleware;
   htmlMiddleware: RequestHandler;
+  logger?: SkuServerLogger;
 }): { markReady: () => void; markDraining: () => void } => {
-  const probes = createProbeMiddleware();
+  const probes = createProbeMiddleware({ logger });
   mountProbeRoutes(app, probes);
   app.use(createSsrRequestContextMiddleware());
   app.use(viteMiddlewares);
@@ -139,6 +141,7 @@ export const createDevSsrServer = async ({
     viteMiddlewares: vite.middlewares,
     loadDevServerMiddleware,
     consumerMiddleware: serverModule.middleware,
+    logger: serverModule.logger,
     htmlMiddleware: createHtmlRenderMiddleware({
       render,
       assets,
@@ -149,6 +152,7 @@ export const createDevSsrServer = async ({
       cspReportOnlyExtraSources: skuContext.cspReportOnlyExtraSources,
       cspReportOnlyReportTo: skuContext.cspReportOnlyReportTo,
       development: true,
+      logger: serverModule.logger,
       onRenderError: (error) => {
         vite.ssrFixStacktrace(error);
       },

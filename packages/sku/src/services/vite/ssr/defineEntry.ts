@@ -56,9 +56,11 @@ export type ServerEntryBody<
    */
   onShutdown?: SkuOnShutdown;
   /**
-   * Optional Pino-compatible structured logger for sku's SSR server runtime
-   * logs (readiness transitions, shutdown errors, and render stream errors).
-   * Falls back to `console.info` and `console.error` when omitted.
+   * Optional structured logger (`SkuServerLogger`) for sku's SSR server
+   * runtime logs (readiness transitions, shutdown errors, and render stream
+   * errors). Accepts `@seek/logger`, Pino with `errorKey: 'error'`, or any
+   * `{ info(fields, message), error(fields, message) }` logger. Falls back to
+   * `console.info` and `console.error` when omitted.
    */
   logger?: SkuServerLogger;
   /**

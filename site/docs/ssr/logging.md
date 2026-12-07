@@ -23,7 +23,8 @@ For whole-request access logs, use Express [middleware](./middleware.md#server-e
 
 ## Server logger
 
-Pass a Pino-compatible `logger` to [`defineServerEntry`](./entries.md#logger) to route sku’s server logs to your structured logger:
+Pass a structured `logger` to [`defineServerEntry`](./entries.md#logger) to route sku’s server logs to your logger.
+The logger must match `SkuServerLogger` with `info(fields, message)` and `error(fields, message)` methods:
 
 - Readiness state changes call `logger.info({ previous, next }, 'readiness <previous> -> <next>')`.
 - Production shutdown errors call `logger.error({ error }, message)`.
@@ -34,7 +35,7 @@ Pass a Pino-compatible `logger` to [`defineServerEntry`](./entries.md#logger) to
 import pino from 'pino';
 import { defineServerEntry } from 'sku/runtime';
 
-const logger = pino();
+const logger = pino({ errorKey: 'error' });
 
 const server = defineServerEntry({
   logger,
@@ -46,8 +47,9 @@ const server = defineServerEntry({
 export default server;
 ```
 
-Plain Pino instances assign directly to `logger` with no adapter.
-Pino wrappers that forbid reserved field names (such as `err`, `env`, or `service`) also assign directly.
+[`@seek/logger`](https://github.com/seek-oss/logger) and other Pino wrappers that forbid reserved fields (`err`, `env`, `service`) assign directly to `logger` with no adapter.
+Plain [Pino](https://getpino.io/#/docs/api?id=logging-method-parameters) instances also assign directly.
+Set `errorKey: 'error'` or an `error` serialiser so `Error` objects include their message and stack instead of `{}`.
 When you omit `logger`, sku uses `console.info` for readiness changes and `console.error` for shutdown and stream errors.
 
 ## React Router instrumentations

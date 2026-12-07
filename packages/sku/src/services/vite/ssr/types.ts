@@ -66,8 +66,12 @@ export type SkuServerLogFields = {
 };
 
 /**
- * Optional Pino-compatible structured logger for sku's SSR server runtime
- * logs (readiness transitions, shutdown errors, and render stream errors).
+ * Optional structured logger for sku's SSR server runtime logs (readiness
+ * transitions, shutdown errors, and render stream errors).
+ *
+ * Accepts `{ info(fields, message), error(fields, message) }` using the
+ * `error` field, matching `@seek/logger`, Pino with `errorKey: 'error'`, or
+ * any custom adapter with the same shape.
  */
 export type SkuServerLogger = {
   info: (fields: SkuServerLogFields, message: string) => void;

@@ -77,4 +77,5 @@ This avoids breaking existing console output or tests while giving structured lo
 ## Risks / Trade-offs
 
 - [A custom logger throws during readiness transition or render stream error] → For shutdown, `finally` guarantees exit 1 even if `logger.error` throws; for `onError` and readiness transitions, a helper that invokes `logger` safely or documents that loggers should not throw keeps behaviour predictable. Specifically, guarding `logError` inside `finish()` prevents a hung shutdown; `createProbeMiddleware` updates `state = next` before calling `logger.info` so readiness state is always updated first.
+- [Plain Pino defaults to `errorKey: 'err'`] → Plain `pino()` logs `{ error: new Error(...) }` as `{"error":{}}` unless configured with `errorKey: 'error'` (or an `error` serializer). Docs use `pino({ errorKey: 'error' })` and note this requirement.
 - [A future sku server log needs a new field name] → Adding an optional field to `SkuServerLogFields` is non-breaking for Pino loggers (provided it avoids common reserved keys) and custom adapters typed against `SkuServerLogFields`.

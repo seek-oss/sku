@@ -278,8 +278,9 @@ type ServerEntry = {
 
 ### logger
 
-Pass an optional Pino-compatible logger for logs from the SSR server.
+Pass an optional `SkuServerLogger` with `info(fields, message)` and `error(fields, message)` methods for SSR server logs.
 It applies to `sku start` and the production server.
+`sku start` reads `logger` once at startup and does not reload it on server-entry HMR.
 
 When you pass `logger`, sku sends:
 
@@ -287,6 +288,10 @@ When you pass `logger`, sku sends:
 - Production shutdown errors and React stream errors to `logger.error({ error }, message)`.
 
 When you omit `logger`, sku uses `console.info` and `console.error`.
+
+sku passes errors under the `error` field, not `err`.
+[`@seek/logger`](https://github.com/seek-oss/logger) uses `error` by default and needs no extra configuration.
+For plain [Pino](https://getpino.io/#/docs/api?id=logging-method-parameters), set `errorKey: 'error'` or an `error` serialiser so `Error` objects include their message and stack.
 
 sku does not flush or close `logger` during shutdown.
 Flush buffered logs in [`onShutdown`](#onshutdown).
@@ -296,7 +301,7 @@ See [Logging → Server logger](./logging.md#server-logger).
 import pino from 'pino';
 import { defineServerEntry } from 'sku/runtime';
 
-const logger = pino();
+const logger = pino({ errorKey: 'error' });
 
 const server = defineServerEntry({
   logger,
@@ -521,5 +526,5 @@ See [Multi-language](./multi-language.md#maproutepath).
 - [Providers](./providers.md) — typed hooks and root layout
 - [Middleware](./middleware.md) — Express and `devServerMiddleware`
 - [Data loading](./data-loading.md) — render-time data loading and loaders
-- [Logging](./logging.md) — `instrumentations` on each entry, and flushing clients from `onShutdown`
+- [Logging](./logging.md) — server `logger`, `instrumentations` on each entry, and flushing clients from `onShutdown`
 - [Runtime API](./runtime-api.md) — `sku/runtime` helpers

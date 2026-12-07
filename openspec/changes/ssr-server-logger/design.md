@@ -14,7 +14,7 @@ Development-only module-id warnings (`getModuleIds.ts`, `resolveAssets.ts`) only
 
 **Goals:**
 
-- Let apps pass a Pino-compatible structured logger directly into `defineServerEntry({ logger })` with no wrapper and no new sku dependency.
+- Let apps pass a structured logger matching `SkuServerLogger` (`@seek/logger`, Pino with `errorKey: 'error'`, or a custom `{ info(fields, message), error(fields, message) }` adapter) directly into `defineServerEntry({ logger })` with no wrapper and no new sku dependency.
 - Preserve exact existing `console.info` / `console.error` output when `logger` is omitted.
 - Keep production shutdown exit behaviour deterministic even if a caller's logger throws.
 
@@ -25,7 +25,7 @@ Development-only module-id warnings (`getModuleIds.ts`, `resolveAssets.ts`) only
 
 ## Decisions
 
-### 1. Narrow `SkuServerLogFields` interface for Pino compatibility
+### 1. Narrow `SkuServerLogFields` interface for `@seek/logger` and Pino assignability
 
 ```ts
 export type SkuServerLogFields = {

@@ -7,7 +7,7 @@ Managed Data Mode SSR servers log readiness transitions, shutdown errors, and Re
 ## What Changes
 
 - Add an optional `logger` option to `defineServerEntry` (`SkuServerEntry`) and export its `SkuServerLogger` and `SkuServerLogFields` types from `sku/runtime`.
-- Accept a minimal Pino-compatible interface (`info` and `error` taking `(fields, message)`) with explicit safe field names (`previous`, `next`, `error`) so Pino instances and stricter Pino wrappers type-check directly without an adapter.
+- Accept a minimal structured logger interface (`SkuServerLogger`, with `info` and `error` taking `(fields, message)`) using explicit safe field names (`previous`, `next`, `error`) so `@seek/logger`, Pino (with `errorKey: 'error'`), stricter Pino wrappers, and custom adapters type-check directly without a wrapper.
 - Route sku's SSR server runtime logs through `logger` when provided, on both `sku start` and the production server:
   - readiness state transitions (`info` with `{ previous, next }`)
   - production shutdown errors (`error` with `{ error }`)

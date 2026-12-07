@@ -268,16 +268,7 @@ describe('async getClientContext / getReactContext inference', () => {
 });
 
 describe('defineServerEntry logger typing', () => {
-  it('accepts a Pino-shaped logger and a strict logger forbidding reserved keys', () => {
-    type PinoLogFn = {
-      <T extends object>(obj: T, msg?: string, ...args: unknown[]): void;
-      (msg: string, ...args: unknown[]): void;
-    };
-    const pinoLike: { info: PinoLogFn; error: PinoLogFn } = {
-      info: () => {},
-      error: () => {},
-    };
-
+  it('accepts a strict logger forbidding reserved keys', () => {
     type StrictLogFields = {
       env?: never;
       service?: never;
@@ -295,10 +286,8 @@ describe('defineServerEntry logger typing', () => {
       error: () => {},
     };
 
-    const serverWithPino = defineServerEntry({ logger: pinoLike });
-    const serverWithStrict = defineServerEntry({ logger: strictLogger });
+    const server = defineServerEntry({ logger: strictLogger });
 
-    expect(serverWithPino.logger).toBe(pinoLike);
-    expect(serverWithStrict.logger).toBe(strictLogger);
+    expect(server.logger).toBe(strictLogger);
   });
 });

@@ -1321,20 +1321,6 @@ describe('production server shutdown', () => {
 
   it('still clears the shutdown deadline and exits 1 when logger.error throws', async () => {
     const exit = mockExit();
-    const realSetTimeout = globalThis.setTimeout;
-    let deadlineHandle: ReturnType<typeof setTimeout> | undefined;
-    vi.spyOn(globalThis, 'setTimeout').mockImplementation(((
-      callback: (...args: unknown[]) => void,
-      delay?: number,
-      ...args: unknown[]
-    ) => {
-      const handle = realSetTimeout(callback, delay, ...args);
-      if (delay === 25_000) {
-        deadlineHandle = handle;
-      }
-      return handle;
-    }) as typeof setTimeout);
-    const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
     const logger = {
       info: vi.fn(),
       error: vi.fn(() => {
@@ -1349,15 +1335,16 @@ describe('production server shutdown', () => {
       },
     });
 
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     process.emit('SIGTERM');
-    await vi.waitFor(() => {
-      expect(exit).toHaveBeenCalledWith(1);
-    });
+    await vi.advanceTimersByTimeAsync(0);
 
-    expect(exit).toHaveBeenCalledTimes(1);
     expect(logger.error).toHaveBeenCalledTimes(1);
-    expect(deadlineHandle).toBeDefined();
-    expect(clearTimeoutSpy).toHaveBeenCalledWith(deadlineHandle);
+    expect(exit).toHaveBeenCalledTimes(1);
+    expect(exit).toHaveBeenCalledWith(1);
+
+    await vi.advanceTimersByTimeAsync(25_000);
+    expect(exit).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -58,6 +58,26 @@ export type SkuOnListen = (args: {
  */
 export type SkuOnShutdown = () => void | Promise<void>;
 
+/** Structured fields emitted by sku's SSR server runtime logger. */
+export type SkuServerLogFields = {
+  error?: unknown;
+  previous?: string;
+  next?: string;
+};
+
+/**
+ * Optional structured logger for sku's SSR server runtime logs (readiness
+ * transitions, shutdown errors, and render stream errors).
+ *
+ * Accepts `{ info(fields, message), error(fields, message) }` using the
+ * `error` field, matching `@seek/logger`, Pino with `errorKey: 'error'`, or
+ * any custom adapter with the same shape.
+ */
+export type SkuServerLogger = {
+  info: (fields: SkuServerLogFields, message: string) => void;
+  error: (fields: SkuServerLogFields, message: string) => void;
+};
+
 /** JSON-serialisable shell seed for SSR `clientContext`. */
 export type JsonValue =
   | string
@@ -205,6 +225,7 @@ export type SkuServerEntry<
   middleware?: SkuMiddleware;
   onListen?: SkuOnListen;
   onShutdown?: SkuOnShutdown;
+  logger?: SkuServerLogger;
   getRouterContext?: SkuServerGetRouterContext<C, R>;
   instrumentations?: Array<Pick<ServerInstrumentation, 'route'>>;
 };

@@ -87,6 +87,17 @@ pnpm add -D @vitest/coverage-v8
 pnpm sku test --run --coverage
 ```
 
+## Test pool
+
+Sku runs tests in worker threads by using Vitest's [`threads` pool](https://vitest.dev/config/pool) instead of the Vitest default, `forks`.
+This applies to both `dom` and `node` tests.
+
+To use a different pool, pass the `--pool` flag or set `pool` with [`dangerouslySetVitestConfig`](./configuration.md#dangerouslysetvitestconfig):
+
+```sh
+pnpm sku test --pool=forks
+```
+
 ## Customising Vitest
 
 To change sku's Vitest configuration, use [`dangerouslySetVitestConfig`](./configuration.md#dangerouslysetvitestconfig).

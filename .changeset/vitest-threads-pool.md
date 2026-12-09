@@ -8,8 +8,8 @@
 
 Vitest now runs tests in worker threads (`pool: 'threads'`) instead of the Vitest default, `forks`. This applies to both `dom` and `node` tests.
 
-We made this change because `threads` is a bit more performant than `forks`, and the tradeoffs between the two are rarely relevant to web app test suites.
+`threads` is expected to be slightly more performant than `forks`, and the tradeoffs between the two are unlikely to be relevant to consumers.
 
-To restore the previous behavior, pass `--pool=forks` or set `pool` with `dangerouslySetVitestConfig`.
+To continue using the previous behavior, pass `--pool=forks` or set `pool` with `dangerouslySetVitestConfig`.
 
 See the Vitest [`pool` documentation](https://vitest.dev/config/pool) for the differences between the options.

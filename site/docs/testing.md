@@ -87,17 +87,19 @@ pnpm add -D @vitest/coverage-v8
 pnpm sku test --run --coverage
 ```
 
+## Customising Vitest
+
+To change sku's Vitest configuration, use [`dangerouslySetVitestConfig`](./configuration.md#dangerouslysetvitestconfig).
+
 ## Test pool
 
 Sku runs tests in worker threads by using Vitest's [`threads` pool](https://vitest.dev/config/pool) instead of the Vitest default, `forks`.
 This applies to both `dom` and `node` tests.
 
-To use a different pool, pass the `--pool` flag or set `pool` with [`dangerouslySetVitestConfig`](./configuration.md#dangerouslysetvitestconfig):
+To use a different pool, pass the `--pool` flag:
 
 ```sh
 pnpm sku test --pool=forks
 ```
 
-## Customising Vitest
-
-To change sku's Vitest configuration, use [`dangerouslySetVitestConfig`](./configuration.md#dangerouslysetvitestconfig).
+You can also set `pool` using `dangerouslySetVitestConfig`, as described in [Customising Vitest](#customising-vitest).

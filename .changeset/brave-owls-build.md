@@ -8,6 +8,7 @@ Change the default `bundler` to `vite`
 
 `bundler` now defaults to `'vite'` instead of `'webpack'`.
 Apps that don't set `bundler` will build and serve with Vite.
+Apps that have not yet migrated to Vite should set `bundler: 'webpack'`.
 
 Webpack-only options, such as `dangerouslySetWebpackConfig`, `srcPaths` and `serverPort`, now cause a type error unless the config sets `bundler: 'webpack'`.
 

@@ -1773,9 +1773,6 @@ importers:
       '@vocab/core':
         specifier: ^1.6.2
         version: 1.9.0(supports-color@8.1.1)
-      '@vocab/phrase':
-        specifier: ^2.2.0
-        version: 2.2.5(supports-color@8.1.1)
       '@vocab/pseudo-localize':
         specifier: ^1.0.1
         version: 1.0.2
@@ -6155,10 +6152,6 @@ packages:
     resolution: {integrity: sha512-nZLJXHJ0dGdwMDQ6Giov5uqiDsxkMkicFhfAhwE7HZRvuKtxL9BUmK2VEdeWeu0FnBLx7s58d4mtJQoLpndO0w==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  '@vocab/phrase@2.2.5':
-    resolution: {integrity: sha512-/Wau1Sn71kTX/8CSf4mGqWHImy56T4VukTv8jALvpRW+C5xQ5t4gojWG+hgKSycU9C1evvs2JIPXmwruFgNWkA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-
   '@vocab/pseudo-localize@1.0.2':
     resolution: {integrity: sha512-W9NzX0zrznGX7ghNz0VDi5nj+CLyBdpde4fXfwFwUdsS0p/ApvxZ+8jZ7Dn0W/VavKzjnknyNQO2H7IoYNQQZw==}
 
@@ -7274,9 +7267,6 @@ packages:
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
-  csv-stringify@6.9.0:
-    resolution: {integrity: sha512-6b3e29CILFfSQ2nDRuZMRROzQOpPuJ+s8zPB5H7eK5ncXBbFOyVuRLU5Sx/zAUmVri3Ly49GyC8NEme4SVSAbA==}
-
   data-urls@5.0.0:
     resolution: {integrity: sha512-ZYP5VBHshaDAiVZxjbRVcFJpc+4xGgT0bK3vzy1HLN8jTO975HEbuYzZJcHoQEY5K1a0z8YayJkyVETa08eNTg==}
     engines: {node: '>=18'}
@@ -8181,6 +8171,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
@@ -16118,15 +16109,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vocab/phrase@2.2.5(supports-color@8.1.1)':
-    dependencies:
-      '@vocab/core': 1.9.0(supports-color@8.1.1)
-      csv-stringify: 6.9.0
-      debug: 4.4.3(supports-color@8.1.1)
-      picocolors: 1.1.1
-    transitivePeerDependencies:
-      - supports-color
-
   '@vocab/pseudo-localize@1.0.2': {}
 
   '@vocab/react@1.1.27(react@19.3.1)(supports-color@8.1.1)':
@@ -17289,8 +17271,6 @@ snapshots:
       rrweb-cssom: 0.8.0
 
   csstype@3.2.3: {}
-
-  csv-stringify@6.9.0: {}
 
   data-urls@5.0.0:
     dependencies:

@@ -3,14 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "sku test",
-    "test:vite": "sku test --config sku.config.vitest.ts"
-  },
-  "dependencies": {
-    "@apollo/client": "^3.14.0",
-    "@sku-private/3rd-party-cjs-interop-dep": "workspace:*",
-    "react": "catalog:",
-    "react-dom": "catalog:"
+    "test": "sku test"
   },
   "dependencies": {
     "@apollo/client": "^3.14.0",

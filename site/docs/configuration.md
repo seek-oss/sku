@@ -642,8 +642,8 @@ Default: `true`
 Whether sku manages the project's `pnpm-workspace.yaml`, keeping it aligned with sku's recommended pnpm settings.
 
 When `true`, `sku lint` checks the file against sku's recommended settings and `sku format` syncs them into it (see [`pnpm-workspace.yaml` synchronization](./linting.md#pnpm-workspaceyaml-synchronization)).
-Set to `false` to skip both — for example, if your project keeps the file but manages its own pnpm settings.
-The skip is total, including the `pnpm-plugin-sku` migration check.
+Set to `false` to skip both, including the `pnpm-plugin-sku` migration check.
+Use this if your project keeps the file but manages its own pnpm settings.
 
 This option does not affect the explicit [`sku configure workspace`](./linting.md#syncing-the-workspace-root) subcommand, which does not read a sku config file.
 

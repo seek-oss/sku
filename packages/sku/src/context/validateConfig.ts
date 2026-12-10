@@ -93,7 +93,8 @@ export default (skuConfig: SkuConfig, appSkuConfig: SkuConfig = {}) => {
     );
   }
 
-  if (skuConfig.distSubfolders && skuConfig.buildType === 'ssr') {
+  // Check the consumer file (pre-defaults merge): defaults set distSubfolders to true.
+  if (appSkuConfig.distSubfolders && skuConfig.buildType === 'ssr') {
     errors.push(
       `🚫 '${strong('distSubfolders')}' is not supported with '${strong(
         'buildType: ssr',
@@ -155,7 +156,7 @@ export default (skuConfig: SkuConfig, appSkuConfig: SkuConfig = {}) => {
   }
 
   // Check the consumer file (pre-defaults merge): defaults set dangerouslySetViteConfig to undefined
-  // and vitePlugins to [].
+  // and dangerouslySetVitePlugins to [].
   if (
     skuConfig.buildType === 'ssr' &&
     skuConfig.bundler === 'vite' &&
@@ -174,11 +175,14 @@ export default (skuConfig: SkuConfig, appSkuConfig: SkuConfig = {}) => {
   if (
     skuConfig.buildType === 'ssr' &&
     skuConfig.bundler === 'vite' &&
-    Object.prototype.hasOwnProperty.call(appSkuConfig, 'vitePlugins')
+    Object.prototype.hasOwnProperty.call(
+      appSkuConfig,
+      'dangerouslySetVitePlugins',
+    )
   ) {
     errors.push(
       `🚫 SSR does not support '${strong(
-        'vitePlugins',
+        'dangerouslySetVitePlugins',
       )}'. Raise exceptional Vite customisation needs in #sku-support with your use-case.`,
     );
   }

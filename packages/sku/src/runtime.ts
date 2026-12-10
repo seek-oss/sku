@@ -18,4 +18,6 @@ export type {
   SkuOnShutdown,
   SkuRouteObject,
   SkuServerEntry,
+  SkuServerLogFields,
+  SkuServerLogger,
 } from './services/vite/ssr/types.js';

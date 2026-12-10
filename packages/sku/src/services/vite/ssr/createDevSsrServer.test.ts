@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import express, { type Express, type RequestHandler } from 'express';
 import type { Server } from 'node:http';
 
@@ -169,5 +169,30 @@ describe('mountStartSsrMiddleware', () => {
     expect(readyDraining.status).toBe(503);
     expect(await readyDraining.text()).toBe('unavailable');
     expect(seen).toEqual(['vite /health', 'dev /health', 'app /health']);
+  });
+
+  it('routes readiness transitions through logger.info when logger is provided', () => {
+    const consoleInfo = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const logger = { info: vi.fn(), error: vi.fn() };
+
+    const app = express();
+    const { markReady, markDraining } = mountStartSsrMiddleware({
+      app,
+      viteMiddlewares,
+      logger,
+      htmlMiddleware: (_req, res) => {
+        res.status(200).type('text/html').send('<!DOCTYPE html>');
+      },
+    });
+
+    markReady();
+    markDraining();
+
+    expect(logger.info.mock.calls).toEqual([
+      [{ previous: 'starting', next: 'ready' }, 'readiness starting -> ready'],
+      [{ previous: 'ready', next: 'draining' }, 'readiness ready -> draining'],
+    ]);
+    expect(logger.error).not.toHaveBeenCalled();
+    expect(consoleInfo).not.toHaveBeenCalled();
   });
 });

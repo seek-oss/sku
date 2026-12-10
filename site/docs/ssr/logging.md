@@ -10,15 +10,47 @@
 Your app controls logging.
 Wire it where the event happens:
 
-| Layer                     | Where                     | For                                                |
-| ------------------------- | ------------------------- | -------------------------------------------------- |
-| Express middleware        | Server entry `middleware` | Each HTTP request and response                     |
-| Server `instrumentations` | Server entry              | Server-side loaders, actions, and route middleware |
-| Client `instrumentations` | Client entry              | Client navigations, fetches, and loaders           |
-| `onListen`                | Server entry              | Server start (bound port, readiness)               |
-| `onShutdown`              | Server entry              | Flush buffered logs and telemetry                  |
+| Layer                     | Where                     | For                                                         |
+| ------------------------- | ------------------------- | ----------------------------------------------------------- |
+| Express middleware        | Server entry `middleware` | Each HTTP request and response                              |
+| Server `logger`           | Server entry              | Server logs (readiness changes, shutdown and stream errors) |
+| Server `instrumentations` | Server entry              | Server-side loaders, actions, and route middleware          |
+| Client `instrumentations` | Client entry              | Client navigations, fetches, and loaders                    |
+| `onListen`                | Server entry              | Server start (bound port, readiness)                        |
+| `onShutdown`              | Server entry              | Flush buffered logs and telemetry                           |
 
 For whole-request access logs, use Express [middleware](./middleware.md#server-entry-middleware).
+
+## Server logger
+
+Pass a structured `logger` to [`defineServerEntry`](./entries.md#logger) to route sku’s server logs to your logger.
+The logger must match `SkuServerLogger` with `info(fields, message)` and `error(fields, message)` methods:
+
+- Readiness state changes call `logger.info({ previous, next }, 'readiness <previous> -> <next>')`.
+- Production shutdown errors call `logger.error({ error }, message)`.
+- React stream `onError` callbacks call `logger.error({ error }, 'Render stream error')`.
+
+```tsx
+// src/server.tsx
+import pino from 'pino';
+import { defineServerEntry } from 'sku/runtime';
+
+const logger = pino({ errorKey: 'error' });
+
+const server = defineServerEntry({
+  logger,
+  onListen({ port }) {
+    logger.info({ port }, 'listening');
+  },
+});
+
+export default server;
+```
+
+[`@seek/logger`](https://github.com/seek-oss/logger) and other Pino wrappers that forbid reserved fields (`err`, `env`, `service`) assign directly to `logger` with no adapter.
+Plain [Pino](https://getpino.io/#/docs/api?id=logging-method-parameters) instances also assign directly.
+Set `errorKey: 'error'` or an `error` serialiser so `Error` objects include their message and stack instead of `{}`.
+When you omit `logger`, sku uses `console.info` for readiness changes and `console.error` for shutdown and stream errors.
 
 ## React Router instrumentations
 

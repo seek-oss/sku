@@ -34,7 +34,7 @@ export default {
   libraryFile: undefined,
   sourceMapsProd: true,
   displayNamesProd: false,
-  distSubfolders: false,
+  distSubfolders: true,
   dangerouslySetJestConfig: defaultDecorator,
   dangerouslySetESLintConfig: defaultDecorator,
   dangerouslySetTSConfig: defaultDecorator,
@@ -60,5 +60,5 @@ export default {
   pathAliases: {},
   dangerouslySetViteConfig: undefined,
   dangerouslySetVitestConfig: defaultDecorator,
-  vitePlugins: [],
+  dangerouslySetVitePlugins: [],
 } satisfies CompleteSkuConfig;

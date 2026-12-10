@@ -359,6 +359,20 @@ export default {
 } satisfies SkuConfig;
 ```
 
+## dangerouslySetVitePlugins
+
+Type: `PluginOption[]`
+
+Default: `[]`
+
+Bundler: `vite`
+
+Adds extra Vite plugins to the Vite config.
+
+**Not supported for SSR**.
+If you set `dangerouslySetVitePlugins` with SSR, config validation fails.
+Contact us via the [support page] with your use case.
+
 ## dangerouslySetVitestConfig
 
 Type: `function`
@@ -443,7 +457,7 @@ Use this on sites that generate React code snippets. [Braid](https://seek-oss.gi
 
 Type: `boolean`
 
-Default: `false`
+Default: `true`
 
 When `true`, build output is split into a subfolder per kind of file, instead of writing everything to the root of the [`target`](#target) directory.
 This makes it possible to deploy each kind of file separately without guessing which files are which.
@@ -467,9 +481,7 @@ Restrictions:
 - Config validation fails when the option is used with [`buildType: 'ssr'`](#buildtype).
   SSR output is always split into `dist/client/` and `dist/server/`.
 - `sku build` fails when the [`public`](#public) folder contains `.html` files, because they would be deployed as client files.
-
-> [!NOTE]
-> `distSubfolders` will default to `true` in a future major release.
+- [Libraries](./libraries.md) ignore the option and always use the flat layout.
 
 ## expressTrustProxy <Badge type="info" text="SSR only" />
 
@@ -953,20 +965,6 @@ The default is usually enough.
 If you think you need to change this setting, contact us via the [support page] first.
 
 [support page]: /support
-
-## vitePlugins
-
-Type: `PluginOption[]`
-
-Default: `[]`
-
-Bundler: `vite`
-
-Adds extra Vite plugins to the Vite config.
-
-**Not supported for SSR**.
-If you set `vitePlugins` with SSR, config validation fails.
-Contact us via the [support page] with your use case.
 
 ## \_\_UNSAFE_EXPERIMENTAL\_\_cjsInteropDependencies <Badge type="info" text="Vite only" />
 

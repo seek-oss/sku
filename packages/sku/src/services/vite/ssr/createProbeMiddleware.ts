@@ -1,4 +1,6 @@
 import type { Express, RequestHandler, Response } from 'express';
+import { defaultServerLogger } from './defaultServerLogger.js';
+import type { SkuServerLogger } from './types.js';
 
 type ReadinessState = 'starting' | 'ready' | 'draining';
 
@@ -27,7 +29,11 @@ const sendProbe = (res: Response, status: number, body: string) => {
  * `/readyz` is 503 until `markReady` (after listen and `onListen`), then 200
  * until `markDraining`. There is no app callback.
  */
-export const createProbeMiddleware = (): {
+export const createProbeMiddleware = ({
+  logger = defaultServerLogger,
+}: {
+  logger?: SkuServerLogger;
+} = {}): {
   livez: RequestHandler;
   readyz: RequestHandler;
   methodNotAllowed: RequestHandler;
@@ -42,7 +48,7 @@ export const createProbeMiddleware = (): {
     }
     const previous = state;
     state = next;
-    console.info(`readiness ${previous} -> ${next}`);
+    logger.info({ previous, next }, `readiness ${previous} -> ${next}`);
   };
 
   const livez: RequestHandler = (_req, res) => {

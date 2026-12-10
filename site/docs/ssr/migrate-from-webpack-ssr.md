@@ -19,7 +19,7 @@ For day-to-day API detail, prefer the [Getting started](./) topic pages.
 - Relative `publicPath` only
 - Stop using the config [`public`](../configuration.md#public) assets folder.
   Import assets from modules instead
-- Remove [`dangerouslySetViteConfig`](../configuration.md#dangerouslysetviteconfig) and [`vitePlugins`](../configuration.md#viteplugins).
+- Remove [`dangerouslySetViteConfig`](../configuration.md#dangerouslysetviteconfig) and [`dangerouslySetVitePlugins`](../configuration.md#dangerouslysetviteplugins).
   SSR does not support them.
   Report use-cases via [support](../support.md)
 - Treat Jest → [Vitest](../vitest.md) as a prerequisite (`testRunner: 'vitest'`).
@@ -61,7 +61,6 @@ export default {
   Use [`port`](../configuration.md#port) (or `PORT` at runtime).
   Remove `serverPort`
 - **Deploy layout:** `node dist/server/server.js` with sibling `client/` + `server/`.
-  This is not webpack’s single `dist/server.js`.
   Deploy only `dist/server/`: it doesn't need `node_modules`
 - Type server-entry `middleware` for Express 4. Install React Router 8 in the app
 

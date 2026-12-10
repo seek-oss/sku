@@ -18,14 +18,17 @@ import type {
   SkuMiddleware,
   SkuOnListen,
   SkuOnShutdown,
+  SkuServerLogger,
 } from './types.js';
 
 export const startProductionSsrServer = async ({
+  logger,
   middleware,
   onListen,
   onShutdown,
   render,
 }: {
+  logger?: SkuServerLogger;
   middleware?: SkuMiddleware;
   onListen?: SkuOnListen;
   onShutdown?: SkuOnShutdown;
@@ -57,6 +60,7 @@ export const startProductionSsrServer = async ({
   return listen({
     port: Number(process.env.PORT) || Number(__SKU_DEFAULT_SERVER_PORT__),
     publicPath,
+    logger,
     middleware,
     onListen,
     onShutdown,

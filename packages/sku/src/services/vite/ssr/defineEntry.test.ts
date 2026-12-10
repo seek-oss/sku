@@ -266,3 +266,28 @@ describe('async getClientContext / getReactContext inference', () => {
     expect(client.getRouterContext).toBeTypeOf('function');
   });
 });
+
+describe('defineServerEntry logger typing', () => {
+  it('accepts a strict logger forbidding reserved keys', () => {
+    type StrictLogFields = {
+      env?: never;
+      service?: never;
+      version?: never;
+      err?: never;
+      error?: unknown;
+      [key: string]: unknown;
+    };
+    type StrictLogFn = {
+      (fields: StrictLogFields, msg: string): void;
+      (msg: string): void;
+    };
+    const strictLogger: { info: StrictLogFn; error: StrictLogFn } = {
+      info: () => {},
+      error: () => {},
+    };
+
+    const server = defineServerEntry({ logger: strictLogger });
+
+    expect(server.logger).toBe(strictLogger);
+  });
+});

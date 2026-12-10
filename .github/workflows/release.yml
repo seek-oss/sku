@@ -32,7 +32,7 @@ jobs:
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           cache: pnpm
-          node-version-file: package.json
+          node-version-file: .nvmrc
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
@@ -95,7 +95,7 @@ jobs:
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           cache: pnpm
-          node-version-file: package.json
+          node-version-file: .nvmrc
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

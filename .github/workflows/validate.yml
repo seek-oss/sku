@@ -3,13 +3,12 @@ name: Validate
 on:
   push:
     branches:
-      - master
-      - 'renovate-*'
+      - '**'
   pull_request:
 
 concurrency:
-  # Key by repo + branch so push and pull_request runs for the same renovate-*
-  # branch deduplicate, while fork PRs (e.g. from a fork's master branch) can't
+  # Key by repo + branch so push and pull_request runs for the same branch
+  # deduplicate, while fork PRs (e.g. from a fork's master branch) can't
   # collide with or cancel runs on this repo's master branch.
   group: ${{ github.workflow }}-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}

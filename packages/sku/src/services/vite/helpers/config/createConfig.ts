@@ -37,7 +37,7 @@ export const createConfig = (
       /**
        * user added plugins (Disabled for SSR)
        */
-      skuContext.buildType !== 'ssr' && skuContext.vitePlugins,
+      skuContext.buildType !== 'ssr' && skuContext.dangerouslySetVitePlugins,
 
       /**
        * vendor plugins

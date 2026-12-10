@@ -76,7 +76,7 @@ These options are not supported, and they are not planned:
 - Absolute `publicPath` (for example `https://seekcdn.com/*`)
 - [`public`](../configuration.md#public) assets folder
 - [`dangerouslySetViteConfig`](../configuration.md#dangerouslysetviteconfig)
-- [`vitePlugins`](../configuration.md#viteplugins)
+- [`dangerouslySetVitePlugins`](../configuration.md#dangerouslysetviteplugins)
 
 For exceptional requirements, raise a query via [support](../support.md).
 

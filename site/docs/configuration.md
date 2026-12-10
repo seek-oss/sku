@@ -359,6 +359,20 @@ export default {
 } satisfies SkuConfig;
 ```
 
+## dangerouslySetVitePlugins
+
+Type: `PluginOption[]`
+
+Default: `[]`
+
+Bundler: `vite`
+
+Adds extra Vite plugins to the Vite config.
+
+**Not supported for SSR**.
+If you set `dangerouslySetVitePlugins` with SSR, config validation fails.
+Contact us via the [support page] with your use case.
+
 ## dangerouslySetVitestConfig
 
 Type: `function`
@@ -953,20 +967,6 @@ The default is usually enough.
 If you think you need to change this setting, contact us via the [support page] first.
 
 [support page]: /support
-
-## vitePlugins
-
-Type: `PluginOption[]`
-
-Default: `[]`
-
-Bundler: `vite`
-
-Adds extra Vite plugins to the Vite config.
-
-**Not supported for SSR**.
-If you set `vitePlugins` with SSR, config validation fails.
-Contact us via the [support page] with your use case.
 
 ## \_\_UNSAFE_EXPERIMENTAL\_\_cjsInteropDependencies <Badge type="info" text="Vite only" />
 

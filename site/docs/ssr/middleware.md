@@ -124,6 +124,8 @@ Responses use `Content-Type: text/plain; charset=utf-8` and `Cache-Control: no-s
 Bodies are `ok` or `unavailable`.
 
 sku logs readiness state changes, such as `ready -> draining`, and does not log each probe.
+When you pass [`logger`](./entries.md#logger), sku uses `logger.info`.
+When you omit `logger`, sku uses `console.info`.
 
 These routes take no app callback.
 Use `onListen` for one-time startup work.

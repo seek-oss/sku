@@ -11,6 +11,7 @@ import type {
   SkuMiddleware,
   SkuOnListen,
   SkuOnShutdown,
+  SkuServerLogger,
 } from './types.js';
 
 export type ServerEntryBody<
@@ -54,6 +55,14 @@ export type ServerEntryBody<
    * deadline. A throw or rejection exits 1. Do not call `process.exit`.
    */
   onShutdown?: SkuOnShutdown;
+  /**
+   * Optional structured logger (`SkuServerLogger`) for sku's SSR server
+   * runtime logs (readiness transitions, shutdown errors, and render stream
+   * errors). Accepts `@seek/logger`, Pino with `errorKey: 'error'`, or any
+   * `{ info(fields, message), error(fields, message) }` logger. Falls back to
+   * `console.info` and `console.error` when omitted.
+   */
+  logger?: SkuServerLogger;
   /**
    * Optional React Router route-level instrumentations forwarded into `createStaticHandler` at module init.
    */

@@ -606,7 +606,7 @@ interface ViteSkuConfig {
    *
    * @default: []
    */
-  vitePlugins?: PluginOption[];
+  dangerouslySetVitePlugins?: PluginOption[];
 
   /**
    * An array of isomorphic modules to import before any consumer module.

@@ -1873,8 +1873,8 @@ importers:
         specifier: ^2.6.1
         version: 2.10.2(webpack@5.112.2)
       node-html-parser:
-        specifier: ^9.0.17
-        version: 9.0.17
+        specifier: ^9.0.14
+        version: 9.0.14
       obug:
         specifier: 'catalog:'
         version: 3.0.0
@@ -2214,8 +2214,8 @@ importers:
         specifier: ^3.0.0
         version: 3.3.1
       node-html-parser:
-        specifier: ^9.0.17
-        version: 9.0.17
+        specifier: ^9.0.14
+        version: 9.0.14
       webpack:
         specifier: 'catalog:'
         version: 5.112.2(@swc/core@1.16.21)(clean-css@5.3.3)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.32)(svgo@4.1.0)(uglify-js@3.19.3)(webpack-cli@6.0.1)
@@ -9650,8 +9650,8 @@ packages:
     resolution: {integrity: sha512-rRtAR5XLJ8gCKd9du4qrKAsgCG1ObGP4gLeNJMa4vYSeq4bmBMOJk5IHkrviBV0q7uoAJlVd8HEQYQSVUb4FGQ==}
     engines: {node: '>= 6.13.0'}
 
-  node-html-parser@9.0.17:
-    resolution: {integrity: sha512-cFVm8xfv2VCXmrlFY1zXx0Sr1ccR1DkA2O0UUfEMA5MTCt7LNqgyzN8WhhzScyyRbh1gRXzdojbiJAT1VbHFCw==}
+  node-html-parser@9.0.14:
+    resolution: {integrity: sha512-nkPm5km+NNUHiLU04EELU2/W2fFnFLewdDvCknstsqCXlt+2wEXEBLmYZvRBWNLeOGR8K6wur+7HJ+2WgTaHlw==}
 
   node-int64@0.4.0:
     resolution: {integrity: sha512-O5lz91xSOeoXP6DulyHfllpq+Eg00MWitZIbtPfoSEvqIHdl5gfcY6hYzDWnj0qD5tz52PI08u9qUvSVeUBeHw==}
@@ -20298,7 +20298,7 @@ snapshots:
 
   node-forge@1.4.2: {}
 
-  node-html-parser@9.0.17:
+  node-html-parser@9.0.14:
     dependencies:
       css-select: 5.2.2
       entities: 8.1.0

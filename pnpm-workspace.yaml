@@ -24,7 +24,6 @@ minimumReleaseAgeExclude:
   - 'ensure-gitignore'
   - 'eslint-config-seek'
   - 'renovate-config-seek'
-  - node-html-parser@9.0.17
 
 dedupePeers: true
 

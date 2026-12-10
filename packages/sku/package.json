@@ -145,7 +145,7 @@
     "magic-string": "^1.4.5",
     "memoize": "^11.0.0",
     "mini-css-extract-plugin": "^2.6.1",
-    "node-html-parser": "^9.0.17",
+    "node-html-parser": "^9.0.14",
     "obug": "catalog:",
     "oxc-parser": "catalog:",
     "path-to-regexp": "^9.0.1",

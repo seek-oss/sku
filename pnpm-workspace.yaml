@@ -37,7 +37,7 @@ catalog:
   '@vanilla-extract/jest-transform': '^1.1.21'
   '@vanilla-extract/vite-plugin': ^5.2.5
   '@vanilla-extract/webpack-plugin': '^2.3.26'
-  '@vocab/vite': ^1.0.6
+  '@vocab/vite': ^1.1.0
   braid-design-system: ^34.0.0
   cli-testing-library: ^4.0.0
   commander: ^14.0.1
@@ -46,6 +46,7 @@ catalog:
   jiti: ^2.4.2
   nano-staged: ^1.0.2
   obug: ^2.1.3
+  oxc-parser: ^0.159.0
   react: ^19.2.7
   react-dom: ^19.2.7
   react-router: '^8.3.0'

@@ -15,6 +15,9 @@ export type {
   SkuMiddleware,
   SkuOnHydrate,
   SkuOnListen,
+  SkuOnShutdown,
   SkuRouteObject,
   SkuServerEntry,
+  SkuServerLogFields,
+  SkuServerLogger,
 } from './services/vite/ssr/types.js';

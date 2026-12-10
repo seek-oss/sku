@@ -8,6 +8,7 @@
     "erasableSyntaxOnly": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src", "tests", "benchmark"],
-  "exclude": ["benchmark/.generated-*"]
+  "include": ["src", "benchmark"],
+  "exclude": ["benchmark/.generated-*"],
+  "references": [{ "path": "../oxc-raw-transfer" }]
 }

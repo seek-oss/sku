@@ -5,6 +5,7 @@ import { vitePluginVocab } from '@vocab/vite';
 import { cjsInterop } from 'vite-plugin-cjs-interop';
 import react from '@vitejs/plugin-react';
 import babel from '@rolldown/plugin-babel';
+import { displayName } from '@sku-lib/rolldown-plugin-display-name';
 import { unassert } from '@sku-lib/rolldown-plugin-unassert';
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import { getVocabConfig } from '../../../vocab/config.js';
@@ -31,18 +32,12 @@ export const createConfig = (
     require.resolve('@babel/plugin-transform-react-constant-elements'),
   ];
 
-  if (skuContext.displayNamesProd) {
-    prodBabelPlugins.push(
-      require.resolve('@sku-lib/babel-plugin-display-name'),
-    );
-  }
-
   return {
     plugins: [
       /**
        * user added plugins (Disabled for SSR)
        */
-      skuContext.buildType !== 'ssr' && skuContext.vitePlugins,
+      skuContext.buildType !== 'ssr' && skuContext.dangerouslySetVitePlugins,
 
       /**
        * vendor plugins
@@ -56,11 +51,12 @@ export const createConfig = (
         dependencies: skuContext.buildCjsInteropDependencies,
         apply: 'build',
       }),
+      isProductionBuild && skuContext.displayNamesProd && displayName(),
       react(),
       isProductionBuild &&
         unassert({
           variables: ['assert', 'invariant'],
-          modules: ['assert', 'node:assert', 'tiny-invariant'],
+          modules: ['assert', 'node:assert', 'tiny-invariant', 'outvariant'],
         }),
       babel({
         // turn this on for react-compiler support

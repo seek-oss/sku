@@ -25,14 +25,14 @@
   },
   "dependencies": {
     "magic-string": "^1.4.5",
-    "oxc-parser": "^0.159.0"
+    "oxc-parser": "catalog:"
   },
   "devDependencies": {
     "@jridgewell/trace-mapping": "^0.3.31",
+    "@sku-lib/oxc-raw-transfer": "workspace:*",
     "@types/node": "catalog:",
     "assert": "^2.1.0",
     "dedent": "^1.7.2",
-    "fake-dep": "file:./tests/fake-dep",
     "rolldown": "^1.3.2",
     "tiny-invariant": "^1.3.3",
     "vite": "catalog:",

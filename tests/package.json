@@ -10,7 +10,7 @@
     "@sku-private/testing-library": "workspace:*",
     "dedent": "^1.5.1",
     "jsonc-parser": "^3.0.0",
-    "node-html-parser": "^7.0.1",
+    "node-html-parser": "^9.0.17",
     "webpack": "catalog:",
     "webpack-cli": "^6.0.0",
     "webpack-dev-server": "catalog:"

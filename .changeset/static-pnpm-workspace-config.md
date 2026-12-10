@@ -12,4 +12,8 @@ Values can be user-managed by removing the `[sku_managed]` comment from any sett
 
 To opt out of workspace management entirely, set `managedWorkspace: false` in your sku config. This skips the `sku lint` check and the `sku format` sync. It defaults to `true` and does not affect the explicit `sku configure workspace` subcommand.
 
+**The recommended defaults are changing**: `strictDepBuilds` is now `true` (previously `false`) and `trustPolicy` is now `no-downgrade` (previously `off`).
+`sku format` rewrites marked values that still use the old defaults.
+Installs can now fail when a dependency has an unreviewed build script, or when a dependency has a lower trust level than an earlier version.
+
 To migrate an existing project, run `sku format` and commit the resulting diff.

@@ -339,9 +339,9 @@ The sync MUST dedupe array results. When duplicate values have different ownersh
 
 #### Scenario: Marked value is rewritten in both directions
 
-- **WHEN** a project sets `trustPolicy: 'no-downgrade'` with a `[sku_managed]` marker and sku's default is `'off'`
+- **WHEN** a project sets `trustPolicy: 'off'` with a `[sku_managed]` marker and sku's default is `'no-downgrade'`
 - **AND** the user runs `sku format`
-- **THEN** the sync rewrites the value to `'off'` and logs the change
+- **THEN** the sync rewrites the value to `'no-downgrade'` and logs the change
 
 #### Scenario: Retired marked entry is removed
 

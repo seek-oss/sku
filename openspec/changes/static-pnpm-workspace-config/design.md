@@ -148,6 +148,8 @@ Added as a runtime dependency of `sku`.
 
 The defaults module (values, setting groups, marker handling) moves from `pnpm-plugin-sku` into `@sku-private/utils`.
 
+The security-relevant defaults are `strictDepBuilds: true` and `trustPolicy: 'no-downgrade'`.
+
 Build bundles it into both `sku` and `@sku-lib/create` at build time. That is a single source of truth for create-time file generation, the lint check, and the format write.
 
 - Create does not keep its own `pnpm-workspace.yaml` writer.
@@ -256,7 +258,15 @@ No output when the file is already aligned.
 
 The lint check produces no output on success.
 
+### Decision: Docs layout
+
+`site/docs/cli.md` is a high-level overview of the commands only. For `lint`, `format`, `configure` and `configure workspace` it gives a short summary and links to the detailed docs.
+
+The workspace synchronization details live in `site/docs/linting.md`, because lint and format own the sync. That covers the lint check and format write behaviour, failure and info semantics, marker ownership and opt-outs, migration guidance, the `managedWorkspace` option, and `sku configure workspace` (including `--check`, monorepo and `pnpm dlx` usage). The configuration page documents the `managedWorkspace` option itself.
+
 ## Risks / Trade-offs
+
+- Default values `strictDepBuilds: true` and `trustPolicy: 'no-downgrade'` are stricter than the old `false` and `'off'`. Existing projects with the old values marked as managed are rewritten by `sku format` and fail `sku lint` until then. Unmarked old values are preserved as user-managed drift. Stricter settings can make installs fail on unreviewed build scripts or trust downgrades. Documented in the changeset.
 
 - Release-day red wave: the first `sku lint` after upgrading fails for every project whose file is missing managed keys, markers, or plugin cleanup. Accepted.
   It is a major. The failure message names the one-command fix (`sku format`). The resulting diff is git-reviewable.

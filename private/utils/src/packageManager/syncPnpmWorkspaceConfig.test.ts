@@ -56,8 +56,8 @@ describe('checkPnpmWorkspaceConfig', () => {
         publicHoistPattern:
           - eslint # [sku_managed]
           - prettier # [sku_managed]
-        strictDepBuilds: false # [sku_managed]
-        trustPolicy: off # [sku_managed]
+        strictDepBuilds: true # [sku_managed]
+        trustPolicy: no-downgrade # [sku_managed]
         trustPolicyExclude:
           - semver@6.3.1 # [sku_managed]
       `,
@@ -96,7 +96,7 @@ describe('checkPnpmWorkspaceConfig', () => {
     await using fixture = await createFixture({
       [workspaceFile]: dedent`
         minimumReleaseAge: 1440 # [sku_managed]
-        trustPolicy: no-downgrade # [sku_managed]
+        trustPolicy: off # [sku_managed]
         allowBuilds:
           '@swc/core': false # [sku_managed]
       `,
@@ -108,7 +108,7 @@ describe('checkPnpmWorkspaceConfig', () => {
       'pnpm-workspace.yaml: "minimumReleaseAge" has value 1440, recommended is 4320.',
     );
     expect(result.failures).toContain(
-      'pnpm-workspace.yaml: "trustPolicy" has value no-downgrade, recommended is off.',
+      'pnpm-workspace.yaml: "trustPolicy" has value off, recommended is no-downgrade.',
     );
     expect(result.failures).toContain(
       'pnpm-workspace.yaml: "allowBuilds.@swc/core" has value false, recommended is true.',
@@ -191,7 +191,7 @@ describe('checkPnpmWorkspaceConfig', () => {
     await using fixture = await createFixture({
       [workspaceFile]: dedent`
         # keep off
-        strictDepBuilds: false # [sku_managed]
+        strictDepBuilds: true # [sku_managed]
         minimumReleaseAge: 4320 # [sku_managed]
         publicHoistPattern:
           - eslint # [sku_managed] hoisted
@@ -268,7 +268,7 @@ describe('checkPnpmWorkspaceConfig', () => {
     await using fixture = await createFixture({
       [workspaceFile]: dedent`
         minimumReleaseAge: 1440 # user customized
-        trustPolicy: no-downgrade # user customized
+        trustPolicy: off # user customized
         allowBuilds:
           '@swc/core': false # user customized
           '@parcel/watcher': true # [sku_managed]
@@ -291,7 +291,7 @@ describe('checkPnpmWorkspaceConfig', () => {
         publicHoistPattern:
           - eslint # [sku_managed]
           - prettier # [sku_managed]
-        strictDepBuilds: false # [sku_managed]
+        strictDepBuilds: true # [sku_managed]
         trustPolicyExclude:
           - semver@6.3.1 # [sku_managed]
       `,
@@ -304,7 +304,7 @@ describe('checkPnpmWorkspaceConfig', () => {
       'pnpm-workspace.yaml: "minimumReleaseAge" has value 1440, recommended is 4320.',
     );
     expect(result.advisories).toContain(
-      'pnpm-workspace.yaml: "trustPolicy" has value no-downgrade, recommended is off.',
+      'pnpm-workspace.yaml: "trustPolicy" has value off, recommended is no-downgrade.',
     );
     expect(result.advisories).toContain(
       'pnpm-workspace.yaml: "allowBuilds.@swc/core" has value false, recommended is true.',
@@ -405,7 +405,7 @@ describe('syncPnpmWorkspaceConfig', () => {
     expect(content).toContain('minimumReleaseAge: 4320 # 3 days [sku_managed]');
     expect(content).toContain('semver@6.3.1 # [sku_managed]');
     expect(content).toContain('blockExoticSubdeps: true # [sku_managed]');
-    expect(content).toContain('trustPolicy: off # [sku_managed]');
+    expect(content).toContain('trustPolicy: no-downgrade # [sku_managed]');
     expect(content).not.toContain('configDependencies');
     expect(logSpy).toHaveBeenCalledWith('created pnpm-workspace.yaml');
   });
@@ -447,7 +447,7 @@ describe('syncPnpmWorkspaceConfig', () => {
     await using fixture = await createFixture({
       [workspaceFile]: dedent`
         minimumReleaseAge: 1440 # [sku_managed]
-        trustPolicy: no-downgrade # [sku_managed]
+        trustPolicy: off # [sku_managed]
         allowBuilds:
           '@swc/core': false # [sku_managed]
       `,
@@ -457,7 +457,7 @@ describe('syncPnpmWorkspaceConfig', () => {
 
     const content = await fixture.readFile(workspaceFile, 'utf8');
     expect(content).toContain('minimumReleaseAge: 4320 # 3 days [sku_managed]');
-    expect(content).toContain('trustPolicy: off # [sku_managed]');
+    expect(content).toContain('trustPolicy: no-downgrade # [sku_managed]');
     expect(content).toContain("'@swc/core': true # [sku_managed]");
 
     expect(logSpy).toHaveBeenCalledWith(
@@ -467,7 +467,7 @@ describe('syncPnpmWorkspaceConfig', () => {
     );
     expect(logSpy).toHaveBeenCalledWith(
       expect.stringContaining(
-        'pnpm-workspace.yaml: updated trustPolicy: no-downgrade → off',
+        'pnpm-workspace.yaml: updated trustPolicy: off → no-downgrade',
       ),
     );
     expect(logSpy).toHaveBeenCalledWith(
@@ -481,7 +481,7 @@ describe('syncPnpmWorkspaceConfig', () => {
     await using fixture = await createFixture({
       [workspaceFile]: dedent`
         minimumReleaseAge: 1440 # custom override
-        trustPolicy: no-downgrade # custom override
+        trustPolicy: off # custom override
         allowBuilds:
           '@swc/core': false # custom override
       `,
@@ -491,7 +491,7 @@ describe('syncPnpmWorkspaceConfig', () => {
 
     const content = await fixture.readFile(workspaceFile, 'utf8');
     expect(content).toContain('minimumReleaseAge: 1440 # custom override');
-    expect(content).toContain('trustPolicy: no-downgrade # custom override');
+    expect(content).toContain('trustPolicy: off # custom override');
     expect(content).toContain("'@swc/core': false # custom override");
     expect(logSpy).not.toHaveBeenCalledWith(
       expect.stringContaining('updated minimumReleaseAge'),
@@ -837,8 +837,8 @@ describe('check and sync agreement', () => {
       name: 'user-managed drift',
       edit: (aligned) =>
         aligned.replace(
-          'trustPolicy: off # [sku_managed]',
-          'trustPolicy: no-downgrade # mine',
+          'trustPolicy: no-downgrade # [sku_managed]',
+          'trustPolicy: off # mine',
         ),
       aligned: true,
     },

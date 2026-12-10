@@ -147,8 +147,8 @@ minimumReleaseAgeExclude:
 publicHoistPattern:
   - eslint # [sku_managed]
   - prettier # [sku_managed]
-strictDepBuilds: false # [sku_managed]
-trustPolicy: off # [sku_managed]
+strictDepBuilds: true # [sku_managed]
+trustPolicy: no-downgrade # [sku_managed]
 trustPolicyExclude:
   - semver@6.3.1 # [sku_managed]
 "
@@ -746,8 +746,8 @@ minimumReleaseAgeExclude:
 publicHoistPattern:
   - eslint # [sku_managed]
   - prettier # [sku_managed]
-strictDepBuilds: false # [sku_managed]
-trustPolicy: off # [sku_managed]
+strictDepBuilds: true # [sku_managed]
+trustPolicy: no-downgrade # [sku_managed]
 trustPolicyExclude:
   - semver@6.3.1 # [sku_managed]
 "

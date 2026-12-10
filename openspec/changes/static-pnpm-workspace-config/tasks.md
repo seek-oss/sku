@@ -40,7 +40,7 @@
 - [x] 5.1 Update `tests/node/sku-create.test.ts` snapshots: `pnpm-workspace.yaml` gains markers, loses `configDependencies`
 - [x] 5.2 Add an integration test (e.g. `tests/node/pnpm-workspace-config.test.ts`) covering first-run migration of a plugin-era project (additive only, existing values untouched) and steady-state silence
 - [x] 5.3 Add a changeset (minor). Describe the additive sync, the drift warnings, and the enforcing `sku configure` mode. Describe the `configDependencies` migration, the object-setting conflict flip, and the `skuSkipConfigure` escape hatch. Describe how to keep a retired entry (remove its marker, or add it back)
-- [x] 5.4 Update docs (`site/docs/cli.md` or relevant page) with the two sync modes, the managed-settings behaviour, and opt-outs
+- [x] 5.4 Update docs (`site/docs/linting.md`, with a link-only overview in `site/docs/cli.md`) with the two sync modes, the managed-settings behaviour, and opt-outs
 
 ## 6. Major rework: lint/format enforcement
 
@@ -55,7 +55,7 @@ Sections 1-5 implemented the two-tier minor design. This section reworks it into
 - [x] 6.7 Rework the sync unit tests. Remove additive-mode and drift-warning cases. Add check-mode cases (fail vs info vs silent). Add uniform-ownership cases for single-value settings (unmarked differing value preserved by format and info-logged by lint). Add format enforcement cases
 - [x] 6.8 Rework `tests/node/pnpm-workspace-config.test.ts` around lint/format. Lint fails on managed drift and passes after `sku format`. Differing unmarked values are preserved and info-logged. `sku configure` and other commands no longer touch the file
 - [x] 6.9 Rewrite the changeset as a major. Cover the breaking change: `sku lint` gains a workspace-config check that fails on drift, and `sku format` enforces the settings and migrates away from `pnpm-plugin-sku`. Cover unconditional enforcement of managed values and uniform marker ownership. Cover marker removal as the only opt-out, `skuSkipConfigure`/`skuSkipPostInstall` not gating the sync, and the one-time `sku format` migration diff
-- [x] 6.10 Update docs (`site/docs/cli.md` or relevant page). Cover lint check and format write behaviour, failure/info semantics, opt-out via marker removal, and migration guidance
+- [x] 6.10 Update docs (`site/docs/linting.md`, with a link-only overview in `site/docs/cli.md`). Cover lint check and format write behaviour, failure/info semantics, opt-out via marker removal, and migration guidance
 
 ## 7. Workspace subcommand
 
@@ -70,7 +70,7 @@ Sections 1-5 implemented the two-tier minor design. This section reworks it into
     - non-pnpm projects no-op
   - `--check` fails on managed drift, passes silently when aligned, and never writes
 - [x] 7.5 Update the changeset (`.changeset/static-pnpm-workspace-config.md`) with the `sku configure workspace` subcommand: workspace-root targeting, `--check` mode, `pnpm dlx` usage, and that package-level lint/format still never touch ancestor files
-- [x] 7.6 Update `site/docs/cli.md`: document `sku configure workspace` and `--check` under the configure section, including monorepo and `pnpm dlx` usage
+- [x] 7.6 Update `site/docs/linting.md`: document `sku configure workspace` and `--check` (with a short linked summary in `site/docs/cli.md`), including monorepo and `pnpm dlx` usage
 
 ## 8. `managedWorkspace` config opt-out
 
@@ -78,4 +78,9 @@ Sections 1-5 implemented the two-tier minor design. This section reworks it into
 - [x] 8.2 Gate the "pnpm workspace" check in `packages/sku/src/program/commands/lint/lint.action.ts` and the sync in `packages/sku/src/program/commands/format/format.action.ts` on the sku config's `managedWorkspace !== false` (available via `skuContext`). The skip is silent: no output, no write, no failure — including no `pnpm-plugin-sku` migration failure
 - [x] 8.3 Add integration coverage in `tests/node/pnpm-workspace-config.test.ts`: opted-out lint passes on a drifted file (including `pnpm-plugin-sku` presence) with no workspace output; opted-out format writes nothing; default (unset) behaviour is unchanged; `sku configure workspace` is not gated by the option
 - [x] 8.4 Update the changeset (`.changeset/static-pnpm-workspace-config.md`) with the `managedWorkspace` opt-out: lint/format-only scope, default `true`, and that the subcommand is not gated
-- [x] 8.5 Update docs (`site/docs/cli.md` and the configuration page) with the `managedWorkspace` option
+- [x] 8.5 Update docs (`site/docs/linting.md` and the configuration page) with the `managedWorkspace` option
+
+## 9. Follow-up: defaults and docs layout
+
+- [x] 9.1 Change the defaults in `packages/pnpm-plugin/src/config.ts` (and the shared defaults module in `@sku-private/utils`) to `strictDepBuilds: true` and `trustPolicy: 'no-downgrade'`. Update unit tests, the `sku-create` snapshots, and the changeset
+- [x] 9.2 Slim `site/docs/cli.md` to a high-level command overview with links. Move the `pnpm-workspace.yaml` synchronization, user-managed settings and opt-outs, `configure workspace`, `--check` and `managedWorkspace` details into `site/docs/linting.md`

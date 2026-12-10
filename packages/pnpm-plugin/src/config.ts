@@ -24,8 +24,8 @@ export const defaultConfig = {
     'sku',
   ],
   publicHoistPattern: ['eslint', 'prettier'],
-  strictDepBuilds: false,
-  trustPolicy: 'off',
+  strictDepBuilds: true,
+  trustPolicy: 'no-downgrade',
   trustPolicyExclude: ['semver@6.3.1'],
 } satisfies Partial<Config>;
 // `satisfies` ensures types are correct while still emitting a narrow type with no reference to

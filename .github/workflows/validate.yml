@@ -7,15 +7,13 @@ on:
   pull_request:
 
 concurrency:
-  # Key by repo + branch so push and pull_request runs for the same branch
-  # deduplicate, while fork PRs (e.g. from a fork's master branch) can't
-  # collide with or cancel runs on this repo's master branch.
-  group: ${{ github.workflow }}-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   lint:
     name: Lint
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -43,12 +41,13 @@ jobs:
         run: pnpm build:docs
 
   test:
-    name: Test (${{ matrix.shard }}/2)
+    name: Test
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: ['1/2', '2/2']
     env:
       CI: true
     timeout-minutes: 30
@@ -79,4 +78,4 @@ jobs:
         run: pnpm exec playwright install chromium --with-deps --no-shell
 
       - name: Test
-        run: aa-exec --profile=chrome pnpm run test --shard=${{ matrix.shard }}/2
+        run: aa-exec --profile=chrome pnpm run test --shard=${{ matrix.shard }}

@@ -135,15 +135,7 @@ export default validator.compile({
     type: 'string',
   },
   setupTests: [
-    {
-      type: 'string',
-      optional: true,
-    },
-    {
-      type: 'array',
-      items: 'string',
-      optional: true,
-    },
+    ...setupFiles,
     {
       type: 'object',
       strict: true,

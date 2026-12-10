@@ -1,3 +1,4 @@
+import { configDefaults } from 'vitest/config';
 import { makeStableViteHashes } from '@sku-private/test-utils';
 
 export default {
@@ -5,5 +6,9 @@ export default {
     dom: ['./setup-test.ts'],
     node: ['./setup-test.node.ts'],
   },
+  dangerouslySetVitestConfig: (config) => ({
+    ...config,
+    exclude: [...(config.exclude ?? configDefaults.exclude), '**/excluded/**'],
+  }),
   dangerouslySetViteConfig: makeStableViteHashes,
 };

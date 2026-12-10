@@ -57,3 +57,12 @@ describe('vitest node tests', () => {
     expect(await process.findByText(/4 passed/i)).toBeInTheConsole();
   });
 });
+
+describe('vitest `dangerouslySetVitestConfig`', () => {
+  it('should preserve user-configured `exclude` for both environments', async () => {
+    // `src/excluded` contains a failing test that is excluded by the fixture's config
+    const process = await sku('test', ['run']);
+
+    await expect(process).toMatchExitCode(0);
+  });
+});

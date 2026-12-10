@@ -460,7 +460,6 @@ Type: `boolean`
 Default: `true`
 
 When `true`, build output is split into a subfolder per kind of file, instead of writing everything to the root of the [`target`](#target) directory.
-Set `distSubfolders: false` to keep the flat layout.
 This makes it possible to deploy each kind of file separately without guessing which files are which.
 
 For static apps, `sku build` writes:

@@ -2,7 +2,7 @@ import type { SkuConfig } from 'sku';
 
 export default {
   bundler: 'vite',
-  vitePlugins: [
+  dangerouslySetVitePlugins: [
     {
       name: 'custom-plugin-build-start',
       buildStart: () => {

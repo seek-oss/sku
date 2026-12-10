@@ -250,33 +250,6 @@ This command supports the following options:
 | ------------- | ------------------------------------------------------------------------------------- |
 | `--watch, -w` | Compile translations again when files change <br> `sku translations compile  --watch` |
 
-### `translations push`
-
-Push translations to Phrase.
-See the documentation on [phrase-specific features] for more information.
-
-```sh
-sku translations push
-```
-
-This command supports the following options:
-
-| Option                 | Description                                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `--auto-translate`     | Tell Phrase to translate any missing keys with machine translation. `sku translations push --auto-translate` |
-| `--delete-unused-keys` | Delete keys that the upload did not reference <br> `sku translations push --delete-unused-keys`              |
-
-### `translations pull`
-
-Pull translations from Phrase.
-See the documentation on [phrase-specific features] for more information.
-
-```sh
-sku translations pull
-```
-
-[phrase-specific features]: ./multi-language.md#phrase-specific-features
-
 ### `translations validate`
 
 Validate translations defined in `.vocab` directories.

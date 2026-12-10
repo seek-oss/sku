@@ -31,6 +31,7 @@ const {
   getClientContext,
   getReactContext,
   getRouterContext,
+  logger,
   middleware,
   onListen,
   onShutdown,
@@ -43,7 +44,7 @@ const siteStaticHandlers = buildSiteStaticHandlers(
   instrumentations,
 );
 
-export { middleware, onListen };
+export { logger, middleware, onListen };
 
 export const render = (
   request: Request,
@@ -69,5 +70,11 @@ export const render = (
 if (import.meta.env.PROD) {
   const { startProductionSsrServer } =
     await import('../ssr/startProductionSsrServer.js');
-  await startProductionSsrServer({ middleware, onListen, onShutdown, render });
+  await startProductionSsrServer({
+    logger,
+    middleware,
+    onListen,
+    onShutdown,
+    render,
+  });
 }

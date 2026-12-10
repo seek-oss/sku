@@ -146,9 +146,31 @@ describe('listen probes', () => {
     ]);
   });
 
+  it('routes readiness transition to logger.info and does not log 200 probe responses', async () => {
+    const logs = spyOnConsole();
+    const logger = { info: vi.fn(), error: vi.fn() };
+
+    const result = await listen({
+      ...baseListenOptions,
+      port: 0,
+      logger,
+    });
+    servers.push(result);
+
+    const origin = `http://127.0.0.1:${portOf(result.httpServer)}`;
+    expect(await probe(`${origin}/livez`)).toEqual(ok);
+    expect(await probe(`${origin}/readyz`)).toEqual(ok);
+
+    expect(logger.info.mock.calls).toEqual([
+      [{ previous: 'starting', next: 'ready' }, 'readiness starting -> ready'],
+    ]);
+    expect(logger.error).not.toHaveBeenCalled();
+    expect(logs.flatMap((log) => log.mock.calls)).toEqual([]);
+  });
+
   it('registers shutdown signal listeners before marking /readyz ready', async () => {
     let listenerCountsAtReady: { sigterm: number; sigint: number } | undefined;
-    const info = vi.spyOn(console, 'info').mockImplementation((message) => {
+    vi.spyOn(console, 'info').mockImplementation((message) => {
       if (message === 'readiness starting -> ready') {
         listenerCountsAtReady = {
           sigterm: process.listenerCount('SIGTERM'),
@@ -157,15 +179,11 @@ describe('listen probes', () => {
       }
     });
 
-    try {
-      const result = await listen({
-        ...baseListenOptions,
-        port: 0,
-      });
-      servers.push(result);
-    } finally {
-      info.mockRestore();
-    }
+    const result = await listen({
+      ...baseListenOptions,
+      port: 0,
+    });
+    servers.push(result);
 
     expect(listenerCountsAtReady).toEqual({ sigterm: 1, sigint: 1 });
   });

@@ -12,11 +12,11 @@ The server and client each **`export default`** an object from `defineServerEntr
 Routes export a named `routes` array.
 See [Routing](./routing.md).
 
-| Entry                   | Default path     | Role                                                    |
-| ----------------------- | ---------------- | ------------------------------------------------------- |
-| [Server](#server-entry) | `src/server.tsx` | Server configuration (onListen, onShutdown, middleware) |
-| [Client](#client-entry) | `src/client.tsx` | Hydrate-time configuration                              |
-| [Routes](#routes-entry) | `src/routes.tsx` | Route tree — see [Routing](./routing.md)                |
+| Entry                   | Default path     | Role                                                            |
+| ----------------------- | ---------------- | --------------------------------------------------------------- |
+| [Server](#server-entry) | `src/server.tsx` | Server configuration (onListen, onShutdown, logger, middleware) |
+| [Client](#client-entry) | `src/client.tsx` | Hydrate-time configuration                                      |
+| [Routes](#routes-entry) | `src/routes.tsx` | Route tree — see [Routing](./routing.md)                        |
 
 ## Server entry
 
@@ -276,6 +276,57 @@ type ServerEntry = {
 };
 ```
 
+### logger
+
+Pass an optional `SkuServerLogger` with `info(fields, message)` and `error(fields, message)` methods for SSR server logs.
+It applies to `sku start` and the production server.
+`sku start` reads `logger` once at startup and does not reload it on server-entry HMR.
+
+When you pass `logger`, sku sends:
+
+- Readiness state changes to `logger.info({ previous, next }, message)`.
+- Production shutdown errors and React stream errors to `logger.error({ error }, message)`.
+
+When you omit `logger`, sku uses `console.info` and `console.error`.
+
+sku passes errors under the `error` field, not `err`.
+[`@seek/logger`](https://github.com/seek-oss/logger) uses `error` by default and needs no extra configuration.
+For plain [Pino](https://getpino.io/#/docs/api?id=logging-method-parameters), set `errorKey: 'error'` or an `error` serialiser so `Error` objects include their message and stack.
+
+sku does not flush or close `logger` during shutdown.
+Flush buffered logs in [`onShutdown`](#onshutdown).
+See [Logging → Server logger](./logging.md#server-logger).
+
+```tsx
+import pino from 'pino';
+import { defineServerEntry } from 'sku/runtime';
+
+const logger = pino({ errorKey: 'error' });
+
+const server = defineServerEntry({
+  logger,
+});
+
+export default server;
+```
+
+```ts
+type SkuServerLogFields = {
+  error?: unknown;
+  previous?: string;
+  next?: string;
+};
+
+type SkuServerLogger = {
+  info: (fields: SkuServerLogFields, message: string) => void;
+  error: (fields: SkuServerLogFields, message: string) => void;
+};
+
+type ServerEntry = {
+  logger?: SkuServerLogger;
+};
+```
+
 ### Server entry example
 
 ```tsx
@@ -475,5 +526,5 @@ See [Multi-language](./multi-language.md#maproutepath).
 - [Providers](./providers.md) — typed hooks and root layout
 - [Middleware](./middleware.md) — Express and `devServerMiddleware`
 - [Data loading](./data-loading.md) — render-time data loading and loaders
-- [Logging](./logging.md) — `instrumentations` on each entry, and flushing clients from `onShutdown`
+- [Logging](./logging.md) — server `logger`, `instrumentations` on each entry, and flushing clients from `onShutdown`
 - [Runtime API](./runtime-api.md) — `sku/runtime` helpers

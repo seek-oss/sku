@@ -659,6 +659,87 @@ The production server MUST exit 1 when shutdown has not finished 25 seconds afte
 - **AND** shutdown finishes before 25 seconds
 - **THEN** the process exits 0 without waiting for the deadline
 
+### Requirement: Sku answers GET and HEAD /livez and /readyz before app middleware
+
+`sku start` and the production server MUST answer `GET` and `HEAD /livez` and `GET` and `HEAD /readyz` (including a trailing slash) ahead of request context, static files, Vite, dev server middleware, and app middleware, without calling the app's middleware.
+
+Other methods on `/livez` and `/readyz` MUST return 405 with `Allow: GET, HEAD` and MUST NOT reach the app.
+
+`/health`, `/healthz`, `/startupz`, and subpaths such as `/livez/other` MUST reach the app. Sku MUST NOT serve `/health`, `/healthz`, or `/startupz`.
+
+#### Scenario: App middleware handles every path
+
+- **WHEN** the server entry's middleware responds to every request
+- **AND** a request is sent to `GET /livez` or `GET /readyz`
+- **THEN** sku responds
+- **AND** the app's middleware does not run
+
+#### Scenario: Other methods do not fall through
+
+- **WHEN** a request is sent to `POST /livez` or `PUT /readyz`
+- **THEN** the response is 405 with `Allow: GET, HEAD`
+- **AND** the app's middleware does not run
+
+#### Scenario: Other paths reach the app
+
+- **WHEN** a request is sent to `GET /health`, `GET /healthz`, `GET /startupz`, or `GET /livez/other`
+- **THEN** the app's middleware handles it
+
+### Requirement: Probe responses are plain text and do not log each success
+
+`GET` and `HEAD` responses from `/livez` and `/readyz`, and 405 responses on those paths, MUST send `Content-Type: text/plain; charset=utf-8` and `Cache-Control: no-store`.
+
+A 200 response MUST use the body `ok`. A 503 response MUST use the body `unavailable`. `HEAD` responses MUST omit the body. Neither route accepts an app callback.
+
+Sku MUST log readiness state transitions and MUST NOT log individual 200 probe responses. Bodies MUST NOT include versions, commit SHAs, hostnames, dependency names, connection strings, or stack traces.
+
+#### Scenario: Successful probe
+
+- **WHEN** `GET /livez` or `GET /readyz` returns 200
+- **THEN** the body is `ok`
+- **AND** `Content-Type` is `text/plain; charset=utf-8`
+- **AND** `Cache-Control` is `no-store`
+- **AND** sku does not log that response
+
+### Requirement: /livez reports that the process can respond
+
+`GET` and `HEAD /livez` MUST return 200 with the body `ok` whenever the handler runs, including while `onListen` has not returned and while the process is draining. The handler MUST NOT perform I/O, take a lock, or call a downstream dependency.
+
+#### Scenario: During onListen and during drain
+
+- **WHEN** the port is open and `onListen` has not returned
+- **THEN** `GET /livez` returns 200 with the body `ok`
+- **WHEN** the production server is draining after `SIGTERM` or `SIGINT`
+- **THEN** `GET /livez` still returns 200 with the body `ok`
+
+### Requirement: /readyz is 200 only after startup and while not draining
+
+`GET` and `HEAD /readyz` MUST return 503 with the body `unavailable` until the server is listening and `onListen` has returned.
+
+After that, they MUST return 200 with the body `ok` until the process is draining.
+
+On `SIGTERM` or `SIGINT`, `/readyz` MUST return 503 with the body `unavailable` immediately, on both `sku start` and the production server, until the process exits.
+
+#### Scenario: During onListen
+
+- **WHEN** the port is open
+- **AND** `onListen` has not returned
+- **THEN** `GET /readyz` returns 503 with the body `unavailable` and `Cache-Control: no-store`
+
+#### Scenario: After startup
+
+- **WHEN** `onListen` has returned
+- **AND** the process is not draining
+- **THEN** `GET /readyz` returns 200 with the body `ok` and `Cache-Control: no-store`
+- **AND** `HEAD /readyz` returns 200
+
+#### Scenario: During the drain
+
+- **WHEN** the production server has received `SIGTERM` or `SIGINT`
+- **AND** a request to `/readyz` arrives on an open socket
+- **THEN** the response is 503 with the body `unavailable` and `Cache-Control: no-store`
+- **AND** sku has logged the transition to draining
+
 ### Requirement: Docs show the two onShutdown flush shapes
 
 The logging docs MUST show one worked example of a flush that returns a promise and one of a flush that takes a callback.
@@ -994,29 +1075,29 @@ Product / Migrating / `configuration.md` docs MUST state that the option is unsu
 - **THEN** docs state that SSR does not support the option
 - **AND** docs direct exceptional Vite customisation use-cases to sku-support
 
-### Requirement: SSR rejects vitePlugins
+### Requirement: SSR rejects dangerouslySetVitePlugins
 
-SSR MUST NOT support `vitePlugins`.
+SSR MUST NOT support `dangerouslySetVitePlugins`.
 
 Sku opens escape hatches only for known best-practice needs.
 
 When that option is set, config validation MUST hard-error and point consumers to sku-support channels with their use-case.
 
-Sku MUST NOT mount consumer `vitePlugins` on the SSR plugin graph.
+Sku MUST NOT mount consumer `dangerouslySetVitePlugins` on the SSR plugin graph.
 
-Static Vite MAY keep existing `vitePlugins` behaviour.
+Static Vite MAY keep existing `dangerouslySetVitePlugins` behaviour.
 
 Product / Migrating / `configuration.md` docs MUST state that the option is unsupported for SSR and that exceptional Vite customisation needs should go through support first.
 
-#### Scenario: vitePlugins rejected for SSR
+#### Scenario: dangerouslySetVitePlugins rejected for SSR
 
-- **WHEN** an SSR app sets `vitePlugins`
+- **WHEN** an SSR app sets `dangerouslySetVitePlugins`
 - **THEN** config validation fails
 - **AND** the error points consumers to sku-support channels
 
-#### Scenario: Docs state vitePlugins unsupported for SSR
+#### Scenario: Docs state dangerouslySetVitePlugins unsupported for SSR
 
-- **WHEN** a reader opens SSR product, Migrating, or `configuration.md` docs for `vitePlugins`
+- **WHEN** a reader opens SSR product, Migrating, or `configuration.md` docs for `dangerouslySetVitePlugins`
 - **THEN** docs state that SSR does not support the option
 - **AND** docs direct exceptional Vite customisation use-cases to sku-support
 
@@ -1258,10 +1339,10 @@ Docs MUST NOT claim sku renders the HTML document element tree.
 - **THEN** docs state that SSR does not support `dangerouslySetViteConfig`
 - **AND** docs direct exceptional Vite customisation use-cases to sku-support
 
-#### Scenario: Docs discourage vitePlugins for SSR
+#### Scenario: Docs discourage dangerouslySetVitePlugins for SSR
 
-- **WHEN** a reader opens SSR product or Migrating docs (and `configuration.md` for `vitePlugins`)
-- **THEN** docs state that SSR does not support `vitePlugins`
+- **WHEN** a reader opens SSR product or Migrating docs (and `configuration.md` for `dangerouslySetVitePlugins`)
+- **THEN** docs state that SSR does not support `dangerouslySetVitePlugins`
 - **AND** docs direct exceptional Vite customisation use-cases to sku-support
 
 ### Requirement: Deploy-to-production docs cover SSR runtime layout
@@ -1323,7 +1404,7 @@ Migrating docs MUST cover:
 - moving off config `public` / the public assets folder
 - import assets in modules instead of the public folder
 - public-folder pattern is discouraged
-- that `dangerouslySetViteConfig` and `vitePlugins` are unsupported for SSR
+- that `dangerouslySetViteConfig` and `dangerouslySetVitePlugins` are unsupported for SSR
 - hard-error when those options are set
 - raise those use-cases via sku-support
 - keeping server-only loader modules out of the client-imported route graph

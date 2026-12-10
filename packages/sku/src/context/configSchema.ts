@@ -188,7 +188,7 @@ export default validator.compile({
   dangerouslySetVitestConfig: {
     type: 'function',
   },
-  vitePlugins: {
+  dangerouslySetVitePlugins: {
     type: 'array',
     items: [{ type: 'object' }],
   },

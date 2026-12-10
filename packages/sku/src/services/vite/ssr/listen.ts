@@ -17,12 +17,14 @@ import {
   createHtmlRenderMiddleware,
   type RenderFunction,
 } from './createHtmlRenderMiddleware.js';
+import { defaultServerLogger } from './defaultServerLogger.js';
 import type {
   RenderAssets,
   RenderManifest,
   SkuMiddleware,
   SkuOnListen,
   SkuOnShutdown,
+  SkuServerLogger,
 } from './types.js';
 
 /** Outlives a proxy idle timeout of about 30 seconds. The socket timer fires one second later. */
@@ -41,6 +43,8 @@ export interface SsrServerOptions {
   onListen?: SkuOnListen;
   /** Called with no arguments after in-flight responses finish on `SIGTERM` or `SIGINT`. */
   onShutdown?: SkuOnShutdown;
+  /** Optional structured logger for readiness transitions, shutdown errors, and render stream errors. */
+  logger?: SkuServerLogger;
   /** When true, sets Express `trust proxy` hop count to `1`. */
   expressTrustProxy?: boolean;
   render: RenderFunction;
@@ -136,6 +140,7 @@ const createProductionShutdown = (
   httpServer: HttpServer | HttpsServer,
   onShutdown: SkuOnShutdown | undefined,
   markShuttingDown: () => void,
+  logger: SkuServerLogger,
 ) => {
   const inflight = new Set<ServerResponse>();
   let draining = false;
@@ -165,11 +170,16 @@ const createProductionShutdown = (
     try {
       await onShutdown?.();
     } catch (error) {
-      console.error(error);
       code = 1;
+      try {
+        logger.error({ error }, 'Shutdown hook failed');
+      } catch {
+        // Ignore logger failures so shutdown still exits cleanly.
+      }
+    } finally {
+      clearTimeout(deadline);
+      exit(code);
     }
-    clearTimeout(deadline);
-    exit(code);
   };
 
   // Runs before Express, so no middleware has sent headers yet.
@@ -190,7 +200,7 @@ const createProductionShutdown = (
       httpServer.closeIdleConnections();
       if (inflight.size === 0) {
         finish().catch((error) => {
-          console.error(error);
+          logger.error({ error }, 'Shutdown failed');
         });
       }
     });
@@ -219,7 +229,7 @@ const createProductionShutdown = (
 
     if (inflight.size === 0) {
       finish().catch((error) => {
-        console.error(error);
+        logger.error({ error }, 'Shutdown failed');
       });
     }
   }
@@ -252,7 +262,8 @@ export const listen = async (
     serverApp.set('trust proxy', 1);
   }
 
-  const probes = createProbeMiddleware();
+  const logger = options.logger ?? defaultServerLogger;
+  const probes = createProbeMiddleware({ logger });
   mountProbeRoutes(serverApp, probes);
   serverApp.use(createSsrRequestContextMiddleware());
   if (options.clientDirectory) {
@@ -274,6 +285,7 @@ export const listen = async (
       cspReportOnlyExtraSources: options.cspReportOnlyExtraSources,
       cspReportOnlyReportTo: options.cspReportOnlyReportTo,
       development: options.development,
+      logger,
       onRenderError: options.onRenderError,
     }),
   );
@@ -288,6 +300,7 @@ export const listen = async (
     httpServer,
     options.onShutdown,
     probes.markDraining,
+    logger,
   );
 
   try {

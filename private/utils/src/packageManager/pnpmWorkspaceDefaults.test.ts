@@ -42,8 +42,8 @@ describe('pnpmWorkspaceDefaults', () => {
           "eslint",
           "prettier",
         ],
-        "strictDepBuilds": true,
-        "trustPolicy": "no-downgrade",
+        "strictDepBuilds": false,
+        "trustPolicy": "off",
         "trustPolicyExclude": [
           "semver@6.3.1",
         ],

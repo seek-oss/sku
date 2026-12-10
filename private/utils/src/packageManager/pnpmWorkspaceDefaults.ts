@@ -71,8 +71,8 @@ export const pnpmWorkspaceSettings = {
     'sku',
   ]),
   publicHoistPattern: arraySetting(['eslint', 'prettier']),
-  strictDepBuilds: singleValueSetting(true),
-  trustPolicy: singleValueSetting('no-downgrade'),
+  strictDepBuilds: singleValueSetting(false),
+  trustPolicy: singleValueSetting('off'),
   trustPolicyExclude: arraySetting(['semver@6.3.1']),
 } satisfies Record<string, PnpmWorkspaceSetting>;
 

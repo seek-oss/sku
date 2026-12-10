@@ -80,7 +80,6 @@ Sections 1-5 implemented the two-tier minor design. This section reworks it into
 - [x] 8.4 Update the changeset (`.changeset/static-pnpm-workspace-config.md`) with the `managedWorkspace` opt-out: lint/format-only scope, default `true`, and that the subcommand is not gated
 - [x] 8.5 Update docs (`site/docs/linting.md` and the configuration page) with the `managedWorkspace` option
 
-## 9. Follow-up: defaults and docs layout
+## 9. Follow-up: docs layout
 
-- [x] 9.1 Change the defaults in `packages/pnpm-plugin/src/config.ts` (and the shared defaults module in `@sku-private/utils`) to `strictDepBuilds: true` and `trustPolicy: 'no-downgrade'`. Update unit tests, the `sku-create` snapshots, and the changeset
-- [x] 9.2 Slim `site/docs/cli.md` to a high-level command overview with links. Move the `pnpm-workspace.yaml` synchronization, user-managed settings and opt-outs, `configure workspace`, `--check` and `managedWorkspace` details into `site/docs/linting.md`
+- [x] 9.1 Slim `site/docs/cli.md` to a high-level command overview with links. Move the `pnpm-workspace.yaml` synchronization, user-managed settings and opt-outs, `configure workspace`, `--check` and `managedWorkspace` details into `site/docs/linting.md`

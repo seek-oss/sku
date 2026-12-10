@@ -77,7 +77,7 @@ publicHoistPattern:
 verifyDepsBeforeRun: warn
 blockExoticSubdeps: true # [sku_managed]
 minimumReleaseAge: 4320 # 3 days [sku_managed]
-strictDepBuilds: true # [sku_managed]
-trustPolicy: no-downgrade # [sku_managed]
+strictDepBuilds: false # [sku_managed]
+trustPolicy: off # [sku_managed]
 trustPolicyExclude:
   - semver@6.3.1 # [sku_managed]

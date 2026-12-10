@@ -21,8 +21,6 @@
     "packages/create": {
       // Project templates are copied verbatim, never imported
       "ignore": ["templates/**"],
-      // Bundled through @sku-private/utils by the shared workspace config writer
-      "ignoreDependencies": ["yaml"],
     },
     "site": {
       "entry": ["docs/.prettierrc.js", "public/redirects.js"],

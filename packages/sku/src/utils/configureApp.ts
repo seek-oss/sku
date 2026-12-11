@@ -18,7 +18,6 @@ import { coverageFolder } from './coverageFolder.js';
 import { validateSkuConfigFormat } from './validateSkuConfigFormat.js';
 
 import type { SkuContext } from '../context/createSkuContext.js';
-import { warnOnLegacyReact } from './warnOnLegacyReact.js';
 
 const convertToForwardSlashPaths = (pathStr: string) =>
   pathStr.replace(/\\/g, '/');
@@ -127,6 +126,4 @@ export async function configureApp(skuContext: SkuContext) {
     comment: 'managed by sku',
     patterns: gitIgnorePatterns.map(convertToForwardSlashPaths),
   });
-
-  warnOnLegacyReact();
 }

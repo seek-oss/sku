@@ -158,11 +158,9 @@ exports[`sku-create > ssr > should create sku.config.ts 1`] = `
 "import type { SkuConfig } from 'sku';
 
 const skuConfig = {
-  bundler: 'vite',
   buildType: 'ssr',
   publicPath: '/',
   expressTrustProxy: true,
-  testRunner: 'vitest',
   entrySideEffects: ['braid-design-system/reset'],
   pathAliases: {
     '#src/*': './src/*',
@@ -562,7 +560,7 @@ exports[`sku-create > ssr > should create tsconfig.json 1`] = `
   "compilerOptions": {
     "noEmit": true,
     "incremental": true,
-    "outDir": "node_modules",
+    "tsBuildInfoFile": "node_modules/tsconfig.tsbuildinfo",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
     "module": "es2022",
@@ -761,8 +759,6 @@ const skuConfig = {
   renderEntry: 'src/render.tsx',
   environments: ['development', 'production'],
   publicPath: '/path/to/public/assets/', // <-- Required for sku build output
-  testRunner: 'vitest',
-  bundler: 'vite',
   entrySideEffects: ['braid-design-system/reset'],
   pathAliases: {
     '#src/*': './src/*',
@@ -1002,7 +998,7 @@ exports[`sku-create > vite > should create tsconfig.json 1`] = `
   "compilerOptions": {
     "noEmit": true,
     "incremental": true,
-    "outDir": "node_modules",
+    "tsBuildInfoFile": "node_modules/tsconfig.tsbuildinfo",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
     "module": "es2022",

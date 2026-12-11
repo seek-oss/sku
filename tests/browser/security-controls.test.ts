@@ -14,8 +14,8 @@ const { sku, fixturePath, node, exec } = scopeToFixture('security-controls');
 
 describe('security-controls', () => {
   const args: BundlerValues<string[]> = {
-    vite: ['--config', 'sku.config.vite.ts'],
-    webpack: ['--config', 'sku.config.ts'],
+    vite: [],
+    webpack: ['--config', 'sku.config.webpack.ts'],
   };
 
   describe.for(bundlers)('bundler %s', async (bundler) => {
@@ -49,7 +49,7 @@ describe('security-controls', () => {
       let cspTag: HTMLElement;
 
       beforeAll(async () => {
-        const indexPath = fixturePath('dist/index.html');
+        const indexPath = fixturePath('dist/rendered/index.html');
         const content = await readFile(indexPath, 'utf-8');
         const root = parse(content);
         const element = root.querySelector(
@@ -100,7 +100,7 @@ describe('security-controls', () => {
     describe('csp-delivery', () => {
       beforeAll(async () => {
         const build = await sku('build', [
-          '--config=sku.config.vite.csp-delivery.ts',
+          '--config=sku.config.csp-delivery.ts',
         ]);
         await expect(build).toMatchExitCode(0);
       });
@@ -111,7 +111,7 @@ describe('security-controls', () => {
 
         beforeAll(async () => {
           const start = await sku('start', [
-            '--config=sku.config.vite.csp-delivery.ts',
+            '--config=sku.config.csp-delivery.ts',
             '--strict-port',
             `--port=${port}`,
           ]);
@@ -130,7 +130,7 @@ describe('security-controls', () => {
         let cspHeader: string;
 
         beforeAll(async () => {
-          const indexJsonPath = fixturePath('dist/index.html.json');
+          const indexJsonPath = fixturePath('dist/rendered/index.html.json');
           const content = await readFile(indexJsonPath, 'utf-8');
           const data = JSON.parse(content);
           const metadata = data.metadata?.csp ?? null;
@@ -176,7 +176,7 @@ describe('security-controls', () => {
     describe('csp-report-only', () => {
       beforeAll(async () => {
         const build = await sku('build', [
-          '--config=sku.config.vite.csp-report-only.ts',
+          '--config=sku.config.csp-report-only.ts',
         ]);
         await expect(build).toMatchExitCode(0);
       });
@@ -187,7 +187,7 @@ describe('security-controls', () => {
 
         beforeAll(async () => {
           const start = await sku('start', [
-            '--config=sku.config.vite.csp-report-only.ts',
+            '--config=sku.config.csp-report-only.ts',
             '--strict-port',
             `--port=${port}`,
           ]);
@@ -206,7 +206,7 @@ describe('security-controls', () => {
         let cspReportOnlyHeader: string;
 
         beforeAll(async () => {
-          const indexJsonPath = fixturePath('dist/index.html.json');
+          const indexJsonPath = fixturePath('dist/rendered/index.html.json');
           const content = await readFile(indexJsonPath, 'utf-8');
           const data = JSON.parse(content);
           const metadata = data.metadata?.cspReportOnly ?? null;
@@ -255,7 +255,7 @@ describe('security-controls', () => {
       describe('endpoint', () => {
         beforeAll(async () => {
           const build = await sku('build', [
-            '--config=sku.config.vite.csp-report-to.endpoint.ts',
+            '--config=sku.config.csp-report-to.endpoint.ts',
           ]);
           await expect(build).toMatchExitCode(0);
         });
@@ -266,7 +266,7 @@ describe('security-controls', () => {
 
           beforeAll(async () => {
             const start = await sku('start', [
-              '--config=sku.config.vite.csp-report-to.endpoint.ts',
+              '--config=sku.config.csp-report-to.endpoint.ts',
               '--strict-port',
               `--port=${port}`,
             ]);
@@ -287,7 +287,7 @@ describe('security-controls', () => {
           let reportingEndpointsHeader: string;
 
           beforeAll(async () => {
-            const indexJsonPath = fixturePath('dist/index.html.json');
+            const indexJsonPath = fixturePath('dist/rendered/index.html.json');
             const content = await readFile(indexJsonPath, 'utf-8');
             const data = JSON.parse(content);
 
@@ -332,7 +332,7 @@ describe('security-controls', () => {
       describe('url', () => {
         beforeAll(async () => {
           const build = await sku('build', [
-            '--config=sku.config.vite.csp-report-to.url.ts',
+            '--config=sku.config.csp-report-to.url.ts',
           ]);
           await expect(build).toMatchExitCode(0);
         });
@@ -343,7 +343,7 @@ describe('security-controls', () => {
 
           beforeAll(async () => {
             const start = await sku('start', [
-              '--config=sku.config.vite.csp-report-to.url.ts',
+              '--config=sku.config.csp-report-to.url.ts',
               '--strict-port',
               `--port=${port}`,
             ]);
@@ -366,7 +366,7 @@ describe('security-controls', () => {
           let reportingEndpointsHeader: string;
 
           beforeAll(async () => {
-            const indexJsonPath = fixturePath('dist/index.html.json');
+            const indexJsonPath = fixturePath('dist/rendered/index.html.json');
             const content = await readFile(indexJsonPath, 'utf-8');
             const data = JSON.parse(content);
 
@@ -426,7 +426,7 @@ describe('security-controls', () => {
       describe('tuple', () => {
         beforeAll(async () => {
           const build = await sku('build', [
-            '--config=sku.config.vite.csp-report-to.tuple.ts',
+            '--config=sku.config.csp-report-to.tuple.ts',
           ]);
           await expect(build).toMatchExitCode(0);
         });
@@ -437,7 +437,7 @@ describe('security-controls', () => {
 
           beforeAll(async () => {
             const start = await sku('start', [
-              '--config=sku.config.vite.csp-report-to.tuple.ts',
+              '--config=sku.config.csp-report-to.tuple.ts',
               '--strict-port',
               `--port=${port}`,
             ]);
@@ -458,7 +458,7 @@ describe('security-controls', () => {
           let reportingEndpointsHeader: string;
 
           beforeAll(async () => {
-            const indexJsonPath = fixturePath('dist/index.html.json');
+            const indexJsonPath = fixturePath('dist/rendered/index.html.json');
             const content = await readFile(indexJsonPath, 'utf-8');
             const data = JSON.parse(content);
 
@@ -524,7 +524,7 @@ describe('security-controls', () => {
     });
 
     it('should start a server with content-security-policies', async () => {
-      await node(['dist/server.cjs', `--port=${port}`]);
+      await node(['dist/server/server.cjs', `--port=${port}`]);
       const assetServer = await exec('pnpm', ['run', 'serve:assets']);
       expect(await assetServer.findByText('serving dist')).toBeInTheConsole();
 

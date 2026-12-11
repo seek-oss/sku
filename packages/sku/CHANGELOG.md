@@ -1,5 +1,23 @@
 # sku
 
+## 16.10.0
+
+### Minor Changes
+
+- Managed Data Mode SSR: Add optional `logger` to `defineServerEntry` ([#1798](https://github.com/seek-oss/sku/pull/1798))
+
+  Pass a structured `logger` (`SkuServerLogger`, with `info(fields, message)` and `error(fields, message)` methods) to `defineServerEntry` to route sku's SSR server runtime logs through your logger on both `sku start` and the production server:
+
+  - Readiness state transitions (`logger.info({ previous, next }, 'readiness <previous> -> <next>')`)
+  - Production shutdown errors (`logger.error({ error }, message)`)
+  - React render stream errors (`logger.error({ error }, 'Render stream error')`)
+
+  Works directly with `@seek/logger`, Pino (with `errorKey: 'error'`), or any custom adapter matching `SkuServerLogger`.
+
+- Add support for Storybook v11 ([#1802](https://github.com/seek-oss/sku/pull/1802))
+
+  The `@storybook/react-vite` and `@storybook/react-webpack5` optional peer dependency ranges now include `^11.0.0`. See the Storybook [migration guide](https://storybook.js.org/docs/11/migration-guide) for upgrade instructions.
+
 ## 16.9.0
 
 ### Minor Changes

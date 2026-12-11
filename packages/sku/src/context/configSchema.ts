@@ -24,6 +24,11 @@ const languagesToRender = {
   items: [{ type: 'string' }],
 };
 
+const setupFiles = [
+  { type: 'string', optional: true },
+  { type: 'array', items: 'string', optional: true },
+];
+
 const routes = {
   type: 'array',
   items: [
@@ -130,14 +135,15 @@ export default validator.compile({
     type: 'string',
   },
   setupTests: [
+    ...setupFiles,
     {
-      type: 'string',
+      type: 'object',
+      strict: true,
       optional: true,
-    },
-    {
-      type: 'array',
-      items: 'string',
-      optional: true,
+      props: {
+        dom: setupFiles,
+        node: setupFiles,
+      },
     },
   ],
   initialPath: {
@@ -166,10 +172,10 @@ export default validator.compile({
     type: 'string',
     optional: true,
   },
-  dangerouslySetWebpackConfig: {
-    type: 'function',
+  managedWorkspace: {
+    type: 'boolean',
   },
-  dangerouslySetJestConfig: {
+  dangerouslySetWebpackConfig: {
     type: 'function',
   },
   dangerouslySetESLintConfig: {
@@ -185,7 +191,7 @@ export default validator.compile({
   dangerouslySetVitestConfig: {
     type: 'function',
   },
-  vitePlugins: {
+  dangerouslySetVitePlugins: {
     type: 'array',
     items: [{ type: 'object' }],
   },

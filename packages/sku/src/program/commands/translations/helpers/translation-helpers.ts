@@ -1,28 +1,13 @@
 import { resolveConfig } from '@vocab/core';
 
 import type { SkuContext } from '../../../../context/createSkuContext.js';
-import { execSync } from 'node:child_process';
 import { getVocabConfig } from '../../../../services/vocab/config.js';
-
-export const ensureBranch = async () => {
-  const branch = getGitBranch();
-
-  if (!branch) {
-    throw new Error(
-      'Unable to determine branch from environment variables. Branch is required for this command.',
-    );
-  }
-
-  console.log(`Using branch ${branch} for Phrase translations`);
-
-  return branch;
-};
 
 export const getResolvedVocabConfig = async ({
   translationSubCommand,
   skuContext,
 }: {
-  translationSubCommand: 'push' | 'pull' | 'compile' | 'validate';
+  translationSubCommand: 'compile' | 'validate';
   skuContext: SkuContext;
 }) => {
   const vocabConfigFromSkuConfig = getVocabConfig(skuContext);
@@ -47,29 +32,3 @@ export const getResolvedVocabConfig = async ({
 
   return vocabConfigFromSkuConfig;
 };
-
-// Modified from `env-ci` to use `execSync`
-// https://github.com/semantic-release/env-ci/blob/e11b2965aa82cd7366511635d9bc4ae3d0144f64/lib/git.js#L11C24-L35
-function getGitBranch() {
-  try {
-    const headRef = execSync('git rev-parse --abbrev-ref HEAD', {
-      encoding: 'utf8',
-    }).trim();
-
-    if (headRef === 'HEAD') {
-      const branch = execSync('git show -s --pretty=%d HEAD', {
-        encoding: 'utf8',
-      })
-        .trim()
-        .replace(/^\(|\)$/g, '')
-        .split(', ')
-        .find((b) => b.startsWith('origin/'));
-
-      return branch ? branch.match(/^origin\/(?<branch>.+)/)?.[1] : undefined;
-    }
-
-    return headRef;
-  } catch {
-    return undefined;
-  }
-}

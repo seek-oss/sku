@@ -4,7 +4,7 @@ import { scopeToFixture } from '@sku-private/testing-library';
 
 const { sku } = scopeToFixture('vite-plugins');
 
-describe('vitePlugins', () => {
+describe('dangerouslySetVitePlugins', () => {
   it('should run custom Vite plugins during build', async () => {
     const build = await sku('build');
 

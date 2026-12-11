@@ -121,16 +121,26 @@ export const createSkuContext = async ({
       )
     : null;
 
-  const getSetupTests = (setupTests?: string | string[]) => {
-    if (!setupTests) {
+  const getSetupFiles = (setupFiles?: string | string[]) => {
+    if (!setupFiles) {
       return [];
     }
 
-    if (Array.isArray(setupTests)) {
-      return setupTests.map((setupTest) => getPathFromCwd(setupTest));
+    if (Array.isArray(setupFiles)) {
+      return setupFiles.map((setupFile) => getPathFromCwd(setupFile));
     }
 
-    return [getPathFromCwd(setupTests)];
+    return [getPathFromCwd(setupFiles)];
+  };
+
+  const getSetupTests = (setupTests: SkuConfig['setupTests']) => {
+    // A string or array of strings only applies to the `dom` environment
+    const { dom, node } =
+      typeof setupTests === 'string' || Array.isArray(setupTests)
+        ? { dom: setupTests, node: undefined }
+        : (setupTests ?? {});
+
+    return { dom: getSetupFiles(dom), node: getSetupFiles(node) };
   };
 
   // normalize sites to object syntax
@@ -207,12 +217,11 @@ export const createSkuContext = async ({
   const polyfills = skuConfig.polyfills;
   const entrySideEffects = skuConfig.entrySideEffects;
   const webpackDecorator = skuConfig.dangerouslySetWebpackConfig;
-  const jestDecorator = skuConfig.dangerouslySetJestConfig;
   const eslintDecorator = skuConfig.dangerouslySetESLintConfig;
   const tsconfigDecorator = skuConfig.dangerouslySetTSConfig;
   const viteDecorator = skuConfig.dangerouslySetViteConfig;
   const vitestDecorator = skuConfig.dangerouslySetVitestConfig;
-  const vitePlugins = skuConfig.vitePlugins;
+  const dangerouslySetVitePlugins = skuConfig.dangerouslySetVitePlugins;
   const eslintIgnore = skuConfig.eslintIgnore;
   const routes = normalizedRoutes;
   const environments = skuConfig.environments;
@@ -279,7 +288,6 @@ export const createSkuContext = async ({
     bundler: skuConfig.bundler,
     buildType: skuConfig.buildType,
     distSubfolders,
-    testRunner: skuConfig.testRunner,
     configPath: appConfigPath,
     publicPath,
     paths,
@@ -291,12 +299,11 @@ export const createSkuContext = async ({
     polyfills,
     entrySideEffects,
     webpackDecorator,
-    jestDecorator,
     eslintDecorator,
     tsconfigDecorator,
     viteDecorator,
     vitestDecorator,
-    vitePlugins,
+    dangerouslySetVitePlugins,
     eslintIgnore,
     pathAliases,
     routes,
@@ -321,6 +328,7 @@ export const createSkuContext = async ({
     sites,
     skipPackageCompatibilityCompilation,
     externalizeNodeModules,
+    managedWorkspace: skuConfig.managedWorkspace,
     defaultClientEntry,
     serveCjsInteropDependencies,
     buildCjsInteropDependencies,

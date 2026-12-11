@@ -44,3 +44,25 @@ describe('vitest CJS interop', () => {
     await expect(process).toMatchExitCode(0);
   });
 });
+
+describe('vitest node tests', () => {
+  it('should run `.node.test.*` files in the node environment', async () => {
+    const process = await sku('test', [
+      'run',
+      'src/environment.node.test.ts',
+      'src/vitest.test.ts',
+    ]);
+
+    await expect(process).toMatchExitCode(0);
+    expect(await process.findByText(/4 passed/i)).toBeInTheConsole();
+  });
+});
+
+describe('vitest `dangerouslySetVitestConfig`', () => {
+  it('should preserve user-configured `exclude` for both environments', async () => {
+    // `src/excluded` contains a failing test that is excluded by the fixture's config
+    const process = await sku('test', ['run']);
+
+    await expect(process).toMatchExitCode(0);
+  });
+});

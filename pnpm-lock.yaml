@@ -4,10 +4,7 @@ lockfileVersion: '9.0'
 importers:
 
   .:
-    configDependencies:
-      pnpm-plugin-sku:
-        specifier: 0.0.3
-        version: 0.0.3
+    configDependencies: {}
     packageManagerDependencies:
       pnpm:
         specifier: 12.20.0
@@ -97,9 +94,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  pnpm-plugin-sku@0.0.3:
-    resolution: {integrity: sha512-XPcqT+jnn4oGgkUCMLSmlj3R367WTD6O8TlIufxAej7TfE28h4IOVWaJdqVWIq2QRqGoJxjCCXUhlT5Y0vIHaQ==}
-
   pnpm@12.20.0:
     resolution: {integrity: sha512-bMx0mXzO9OZ5mXiOGNv7+lg+KoSWaGaNtHB7aoMGZi9HFW5lAjKphb0+wkz5NkwaoVTTflHteqxiwc0eOvyAww==}
     engines: {node: '>=18'}
@@ -151,8 +145,6 @@ snapshots:
 
   '@pnpm/exe.win32-x64@12.20.0':
     optional: true
-
-  pnpm-plugin-sku@0.0.3: {}
 
   pnpm@12.20.0:
     optionalDependencies:
@@ -258,8 +250,6 @@ catalogs:
 
 overrides:
   esbuild: ~0.28.0
-
-pnpmfileChecksum: sha256-BJdU5A0PR48f+qVWdlca0zjt2m4OSJwKkKWHz8OgDE0=
 
 importers:
 
@@ -1529,15 +1519,9 @@ importers:
       fdir:
         specifier: ^6.1.1
         version: 6.5.0
-      pnpm-plugin-sku:
-        specifier: workspace:*
-        version: link:../pnpm-plugin
       prompts:
         specifier: ^2.4.2
         version: 2.4.2
-      yaml:
-        specifier: ^2.8.3
-        version: 2.9.1
     devDependencies:
       '@sku-private/test-utils':
         specifier: workspace:*
@@ -1835,7 +1819,7 @@ importers:
         version: 2.10.2(webpack@5.112.2)
       node-html-parser:
         specifier: ^9.0.14
-        version: 9.0.14
+        version: 9.0.15
       obug:
         specifier: 'catalog:'
         version: 3.0.0
@@ -1917,6 +1901,9 @@ importers:
       webpack-node-externals:
         specifier: ^3.0.0
         version: 3.0.0
+      yaml:
+        specifier: ^2.8.3
+        version: 2.9.1
     devDependencies:
       '@sku-lib/rolldown-plugin-unassert':
         specifier: workspace:*
@@ -2140,16 +2127,19 @@ importers:
       package-manager-detector:
         specifier: ^0.2.11
         version: 0.2.11
-      semver:
-        specifier: ^7.6.3
-        version: 7.8.5
       wrap-ansi:
         specifier: ^9.0.0
         version: 9.0.2
+      yaml:
+        specifier: ^2.8.3
+        version: 2.9.1
     devDependencies:
-      '@types/semver':
-        specifier: ^7.5.8
-        version: 7.8.0
+      dedent:
+        specifier: ^1.5.1
+        version: 1.7.2
+      fs-fixture:
+        specifier: ^2.6.0
+        version: 2.16.0
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -2176,7 +2166,7 @@ importers:
         version: 3.3.1
       node-html-parser:
         specifier: ^9.0.14
-        version: 9.0.14
+        version: 9.0.15
       webpack:
         specifier: 'catalog:'
         version: 5.112.2(esbuild@0.28.2)(webpack-cli@6.0.1)
@@ -8925,8 +8915,8 @@ packages:
     resolution: {integrity: sha512-rRtAR5XLJ8gCKd9du4qrKAsgCG1ObGP4gLeNJMa4vYSeq4bmBMOJk5IHkrviBV0q7uoAJlVd8HEQYQSVUb4FGQ==}
     engines: {node: '>= 6.13.0'}
 
-  node-html-parser@9.0.14:
-    resolution: {integrity: sha512-nkPm5km+NNUHiLU04EELU2/W2fFnFLewdDvCknstsqCXlt+2wEXEBLmYZvRBWNLeOGR8K6wur+7HJ+2WgTaHlw==}
+  node-html-parser@9.0.15:
+    resolution: {integrity: sha512-iKeexJ+n6H0OcN4+1Q9NRcy6K3PJcOoGD2NeS+4pa40Xoz8iRkrbqd1k7zjnBAN4z8dP4jfk4FvxuuU2FkCScw==}
 
   node-plop@0.32.3:
     resolution: {integrity: sha512-tn+OxutdqhvoByKJ7p84FZBSUDfUB76bcvj0ugLBvgE9V52LFcnz8cauCDKi6otnctvFCqa9XkrU35pBY5Baig==}
@@ -10874,8 +10864,8 @@ packages:
     resolution: {integrity: sha512-sXcNcHOC51uPGF0P/D4NVtrkjSU2fNsm9iog4ZvZJsL3rjoDAzXZhkm2MWt1y+PUdggKAYVoMAIYcs78wJ51Cw==}
     engines: {node: '>=20'}
 
-  whatwg-url@17.3.1:
-    resolution: {integrity: sha512-PjZzw+QY5MEyuQkR+i/QYIEUk7/27xBTibgmox/azhKrvn/UzcZrIIE3JvLl7KHCD3LmIvUmkbvdLlSbyLRbLw==}
+  whatwg-url@17.3.0:
+    resolution: {integrity: sha512-KwOAJrpf+GTgBvcBQJcP38sMF0DsQKdwtG+TxM2pW44P6E5k0hDbWrDmyuJDIF0Uef0aQq0ZoJs+5oI+k8ddhg==}
     engines: {node: ^22.14.0 || >=24.0.0}
 
   whatwg-url@5.0.0:
@@ -16153,7 +16143,7 @@ snapshots:
   data-urls@8.0.0(@noble/hashes@1.8.0):
     dependencies:
       whatwg-mimetype: 5.0.0
-      whatwg-url: 17.3.1(@noble/hashes@1.8.0)
+      whatwg-url: 17.3.0(@noble/hashes@1.8.0)
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -17940,7 +17930,7 @@ snapshots:
       w3c-xmlserializer: 6.0.0
       webidl-conversions: 8.0.1
       whatwg-mimetype: 5.0.0
-      whatwg-url: 17.3.1(@noble/hashes@1.8.0)
+      whatwg-url: 17.3.0(@noble/hashes@1.8.0)
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - '@noble/hashes'
@@ -18832,7 +18822,7 @@ snapshots:
 
   node-forge@1.4.2: {}
 
-  node-html-parser@9.0.14:
+  node-html-parser@9.0.15:
     dependencies:
       css-select: 5.2.2
       entities: 8.1.0
@@ -21357,7 +21347,7 @@ snapshots:
 
   whatwg-mimetype@5.0.0: {}
 
-  whatwg-url@17.3.1(@noble/hashes@1.8.0):
+  whatwg-url@17.3.0(@noble/hashes@1.8.0):
     dependencies:
       '@exodus/bytes': 1.16.0(@noble/hashes@1.8.0)
       tr46: 7.0.0

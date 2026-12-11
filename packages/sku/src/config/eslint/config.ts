@@ -2,8 +2,10 @@ import type { Linter } from 'eslint';
 
 import { importOrderConfig } from './importOrder.js';
 import { createEslintIgnoresConfig } from './ignores.js';
-import { getSkuContext } from '../../context/createSkuContext.js';
-import type { SkuConfig } from '../../types/types.js';
+import {
+  getSkuContext,
+  type SkuContext,
+} from '../../context/createSkuContext.js';
 import { createJsonFilesConfig } from './jsonFiles.js';
 
 export const createEslintConfig = async ({
@@ -41,12 +43,12 @@ export const createEslintConfig = async ({
 };
 
 async function importEslintConfig({
-  testRunner = 'jest',
+  testRunner,
 }: {
-  testRunner: SkuConfig['testRunner'];
+  testRunner: SkuContext['testRunner'];
 }): Promise<{ default: Linter.Config[] }> {
-  if (testRunner === 'vitest') {
-    return import('eslint-config-seek/vitest');
+  if (testRunner === 'jest') {
+    return import('eslint-config-seek');
   }
-  return import('eslint-config-seek');
+  return import('eslint-config-seek/vitest');
 }

@@ -1,3 +1,4 @@
+import { makeStableViteHashes } from '@sku-private/test-utils';
 import type { SkuConfig } from 'sku';
 
 export default {
@@ -6,4 +7,5 @@ export default {
   serverEntry: 'src/server.tsx',
   port: 8239,
   serverPort: 8011,
+  dangerouslySetViteConfig: makeStableViteHashes,
 } satisfies SkuConfig;

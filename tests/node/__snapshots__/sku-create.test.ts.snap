@@ -564,7 +564,7 @@ exports[`sku-create > ssr > should create tsconfig.json 1`] = `
   "compilerOptions": {
     "noEmit": true,
     "incremental": true,
-    "outDir": "node_modules",
+    "tsBuildInfoFile": "node_modules/tsconfig.tsbuildinfo",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
     "module": "es2022",
@@ -1006,7 +1006,7 @@ exports[`sku-create > vite > should create tsconfig.json 1`] = `
   "compilerOptions": {
     "noEmit": true,
     "incremental": true,
-    "outDir": "node_modules",
+    "tsBuildInfoFile": "node_modules/tsconfig.tsbuildinfo",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
     "module": "es2022",

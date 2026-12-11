@@ -62,8 +62,9 @@ export const createTSConfig = ({
       // Emit build information for faster subsequent type checking
       incremental: true,
       // Emit build information to `node_modules` to avoid bloating the project root
-      // and ignore files
-      outDir: 'node_modules',
+      // and ignore files, without setting `outDir` (which causes TS 6+ to infer
+      // `rootDir: '.'` and fail with TS6059 on imports outside the app directory).
+      tsBuildInfoFile: 'node_modules/tsconfig.tsbuildinfo',
 
       // Fixes https://github.com/cypress-io/cypress/issues/1087
       skipLibCheck: true,

@@ -40,6 +40,8 @@
         "@seek/sku-telemetry",
         // Used indirectly by webpack for minification
         "@swc/core",
+        // Used by `@babel/plugin-transform-runtime` in the webpack Babel config
+        "@babel/runtime",
         // Optional peer deps
         "@storybook/react-webpack5",
         "@storybook/react-vite",

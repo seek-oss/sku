@@ -24,6 +24,7 @@ export const vitestHandler = async ({
     css: true,
     // Default for the `dom` project. Can be overridden via `dangerouslySetVitestConfig`, e.g. to use `happy-dom`
     environment: 'jsdom',
+    pool: 'threads',
   });
 
   // Projects don't inherit inline Vite config or test options, so they are applied to each project explicitly.

@@ -1,5 +1,84 @@
 # sku
 
+## 16.10.0
+
+### Minor Changes
+
+- Managed Data Mode SSR: Add optional `logger` to `defineServerEntry` ([#1798](https://github.com/seek-oss/sku/pull/1798))
+
+  Pass a structured `logger` (`SkuServerLogger`, with `info(fields, message)` and `error(fields, message)` methods) to `defineServerEntry` to route sku's SSR server runtime logs through your logger on both `sku start` and the production server:
+
+  - Readiness state transitions (`logger.info({ previous, next }, 'readiness <previous> -> <next>')`)
+  - Production shutdown errors (`logger.error({ error }, message)`)
+  - React render stream errors (`logger.error({ error }, 'Render stream error')`)
+
+  Works directly with `@seek/logger`, Pino (with `errorKey: 'error'`), or any custom adapter matching `SkuServerLogger`.
+
+- Add support for Storybook v11 ([#1802](https://github.com/seek-oss/sku/pull/1802))
+
+  The `@storybook/react-vite` and `@storybook/react-webpack5` optional peer dependency ranges now include `^11.0.0`. See the Storybook [migration guide](https://storybook.js.org/docs/11/migration-guide) for upgrade instructions.
+
+## 16.9.0
+
+### Minor Changes
+
+- Managed Data Mode SSR: Serve `/livez` and `/readyz` from the sku server ([#1770](https://github.com/seek-oss/sku/pull/1770))
+
+  `GET` and `HEAD /livez` return 200 `ok` when the process can respond, including during shutdown.
+  `GET` and `HEAD /readyz` return 503 `unavailable` until `onListen` returns, then 200 `ok`, and 503 again on `SIGTERM` or `SIGINT`.
+  Other methods on those paths return 405 with `Allow: GET, HEAD`.
+
+  `sku start` and the production server answer both routes ahead of your middleware.
+  There is no app callback on either route. Use `onListen` for one-time startup work.
+
+### Patch Changes
+
+- Fix `RangeError: Array buffer allocation failed` errors during Vite production builds on machines with less than 6 GiB of memory ([#1790](https://github.com/seek-oss/sku/pull/1790))
+
+- Parse fewer modules when removing assertions in Vite production builds ([#1790](https://github.com/seek-oss/sku/pull/1790))
+
+- Updated dependencies [[`e7c7cf1`](https://github.com/seek-oss/sku/commit/e7c7cf15fef58397169bac0cf145f526d8f007c2)]:
+  - @sku-lib/rolldown-plugin-display-name@0.1.1
+
+## 16.8.0
+
+### Minor Changes
+
+- Add [`outvariant`](https://www.npmjs.com/package/outvariant) as a supported assertion library for assertion removal ([#1780](https://github.com/seek-oss/sku/pull/1780))
+
+  Calls to `invariant` imported from `outvariant` are now removed from production builds.
+
+- Managed Data Mode SSR: Shut down the production server gracefully on `SIGTERM`, and add an `onShutdown` server entry hook ([#1761](https://github.com/seek-oss/sku/pull/1761))
+
+  On `SIGTERM`, the production server stops accepting connections, waits for in-flight requests to finish, then calls `onShutdown` so you can flush telemetry.
+  It exits with code 1 if `onShutdown` throws, or if shutdown takes longer than 25 seconds.
+
+  `sku start` and the production server now fail to start if a `SIGTERM` listener is registered after `onListen`.
+  Move that work into `onShutdown`.
+
+  The production server now keeps keep-alive connections open for 35 seconds by default (previously Node's default of 5 seconds).
+  `sku start` still uses Node's default.
+  You can still set a different `keepAliveTimeout` in `onListen`.
+
+- Deprecate Jest test runner ([#1785](https://github.com/seek-oss/sku/pull/1785))
+
+  The Jest test runner is deprecated and will be removed in the next major version of Sku.
+  A warning banner will be displayed when the Jest test runner is used.
+
+  Please migrate to Vitest by following the migration guide:
+  https://seek-oss.github.io/sku/vitest
+
+### Patch Changes
+
+- `vite`: Replace `babel-plugin-unassert` with faster internal implementation based on the OXC toolchain ([#1763](https://github.com/seek-oss/sku/pull/1763))
+
+- `vite`: Replace `@sku-lib/babel-plugin-display-name` with the faster `@sku-lib/rolldown-plugin-display-name`, based on the OXC toolchain ([#1774](https://github.com/seek-oss/sku/pull/1774))
+
+- Upgrade `@vocab/vite` dependency to `^1.1.0` ([#1788](https://github.com/seek-oss/sku/pull/1788))
+
+- Updated dependencies [[`012450b`](https://github.com/seek-oss/sku/commit/012450ba004a283460fa7a7fc44c1cc061168548)]:
+  - @sku-lib/rolldown-plugin-display-name@0.1.0
+
 ## 16.7.0
 
 ### Minor Changes

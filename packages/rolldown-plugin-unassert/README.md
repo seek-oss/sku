@@ -70,8 +70,9 @@ Differences:
   This applies to `import 'assert'` and to `require()` with no arguments.
   It also applies to removals that Babel cannot do, such as `x = (assert = require('assert'))`.
 - The plugin looks for search terms before it parses a file.
-  A search term is the root of a configured variable name, `assert` (for `console.assert`), or a backslash.
-  A backslash is a search term because an escape sequence such as `'\x61ssert'` can spell a name.
+  A search term is a configured variable name in its entirety, such as `this.check`, or `console.assert`.
+  Thus the plugin does not remove an assertion whose name is not written as one unbroken string.
+  Examples are `console['assert'](x)`, `console?.assert(x)`, `this\n.check(x)`, and `\u0061ssert(x)`.
   The `code` hook filter of Rolldown skips files that contain no search term, so the plugin does not parse them.
   In a parsed file, the plugin does not walk subtrees whose source contains no search term.
 - The plugin does not generate source maps in a Vite build that does not emit them (`build.sourcemap: false`).

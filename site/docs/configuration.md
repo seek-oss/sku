@@ -46,12 +46,12 @@ Config files can use either TypeScript or JavaScript.
 
 Type: `'webpack' | 'vite'`
 
-Default: `'webpack'`
+Default: `'vite'`
 
 The bundler that sku uses to build the application.
 
-`vite` currently supports static apps only.
 See [Vite support](./vite) for details.
+Set `bundler: 'webpack'` to keep building with webpack, for example for [libraries](./libraries.md) or [webpack SSR](./ssr/webpack-ssr.md) apps.
 
 **Experimental** - Vite supports SSR with experimental Managed Data Mode.
 SSR is server-side rendering at request time.
@@ -265,34 +265,6 @@ export default {
 } satisfies SkuConfig;
 ```
 
-## dangerouslySetJestConfig
-
-Type: `function`
-
-This function lets you modify sku's Jest configuration.
-Use it only in exceptional cases where standard configuration options cannot solve the problem.
-
-Check that [`setupTests`] does not already cover your needs before you use this function.
-
-Before you modify your Jest configuration, contact us via the [support page] to discuss your requirements and possible alternatives.
-
-> [!WARNING]
-> Sku does not guarantee that its Jest configuration will stay compatible with customizations in this function.
-> You must keep your customizations compatible with sku.
-
-Example:
-
-```ts
-export default {
-  dangerouslySetJestConfig: (skuJestConfig) => ({
-    ...skuJestConfig,
-    someOtherConfig: 'dangerousValue',
-  }),
-} satisfies SkuConfig;
-```
-
-[`setupTests`]: #setupTests
-
 ## dangerouslySetTSConfig
 
 Type: `function`
@@ -358,6 +330,20 @@ export default {
   }),
 } satisfies SkuConfig;
 ```
+
+## dangerouslySetVitePlugins
+
+Type: `PluginOption[]`
+
+Default: `[]`
+
+Bundler: `vite`
+
+Adds extra Vite plugins to the Vite config.
+
+**Not supported for SSR**.
+If you set `dangerouslySetVitePlugins` with SSR, config validation fails.
+Contact us via the [support page] with your use case.
 
 ## dangerouslySetVitestConfig
 
@@ -443,7 +429,7 @@ Use this on sites that generate React code snippets. [Braid](https://seek-oss.gi
 
 Type: `boolean`
 
-Default: `false`
+Default: `true`
 
 When `true`, build output is split into a subfolder per kind of file, instead of writing everything to the root of the [`target`](#target) directory.
 This makes it possible to deploy each kind of file separately without guessing which files are which.
@@ -467,9 +453,7 @@ Restrictions:
 - Config validation fails when the option is used with [`buildType: 'ssr'`](#buildtype).
   SSR output is always split into `dist/client/` and `dist/server/`.
 - `sku build` fails when the [`public`](#public) folder contains `.html` files, because they would be deployed as client files.
-
-> [!NOTE]
-> `distSubfolders` will default to `true` in a future major release.
+- [Libraries](./libraries.md) ignore the option and always use the flat layout.
 
 ## expressTrustProxy <Badge type="info" text="SSR only" />
 
@@ -589,6 +573,8 @@ See [Multi-language support](./multi-language.md) for details.
 
 Type: `string`
 
+Bundler: `webpack`
+
 The entry file for the library.
 If you set this option, sku treats the project as a library.
 The file must export the library API.
@@ -605,6 +591,8 @@ export default () => {
 
 Type: `string`
 
+Bundler: `webpack`
+
 The global name of the library.
 Sku adds it to the `window` object as `window[libraryName]`.
 
@@ -612,12 +600,38 @@ Sku adds it to the `window` object as `window[libraryName]`.
 
 Type: `string`
 
+Bundler: `webpack`
+
 The file name of the library.
 Sku writes the main bundle to `dist/${libraryFile}.js`.
 Sku adds the `.js` extension automatically.
 Do not include `.js` in this option.
 
 If you omit `libraryFile`, sku uses `libraryName` instead.
+
+## managedWorkspace
+
+Type: `boolean`
+
+Default: `true`
+
+Whether sku manages the project's `pnpm-workspace.yaml`, keeping it aligned with sku's recommended pnpm settings.
+
+When `true`, `sku lint` checks the file against sku's recommended settings and `sku format` syncs them into it (see [`pnpm-workspace.yaml` synchronization](./linting.md#pnpm-workspaceyaml-synchronization)).
+Set to `false` to skip both, including the `pnpm-plugin-sku` migration check.
+Use this if your project keeps the file but manages its own pnpm settings.
+
+This option does not affect the explicit [`sku configure workspace`](./linting.md#syncing-the-workspace-root) subcommand, which does not read a sku config file.
+
+**Example:**
+
+```typescript
+import type { SkuConfig } from 'sku';
+
+export default {
+  managedWorkspace: false, // [!code highlight]
+} satisfies SkuConfig;
+```
 
 ## pathAliases
 
@@ -822,9 +836,22 @@ This is also the default listen port for the webpack production server.
 
 ## setupTests
 
-Type: `string`
+Type: `string | Array<string> | { dom?: string | Array<string>; node?: string | Array<string> }`
 
-Point to a JS file that runs before your tests to configure the testing environment.
+Point to one or more files that run before your tests to configure the testing environment.
+See [Setting up tests](./testing.md#setting-up-tests).
+
+A string or array of strings applies to the `dom` environment, which runs all tests except `.node.test.*` files.
+Use an object to configure setup files for each environment.
+
+```ts
+export default {
+  setupTests: {
+    dom: './setup-dom-tests.ts',
+    node: './setup-node-tests.ts',
+  },
+} satisfies SkuConfig;
+```
 
 ## sites
 
@@ -934,14 +961,6 @@ Default: `dist`
 
 The directory that receives your assets when you run `sku build` or `sku build-ssr`
 
-## testRunner
-
-Type: `'jest' | 'vitest'`
-
-Default: `'jest'`
-
-The test runner that sku uses to run the tests.
-
 ## transformOutputPath <Badge type="info" text="Static only" />
 
 Type: `function`
@@ -953,20 +972,6 @@ The default is usually enough.
 If you think you need to change this setting, contact us via the [support page] first.
 
 [support page]: /support
-
-## vitePlugins
-
-Type: `PluginOption[]`
-
-Default: `[]`
-
-Bundler: `vite`
-
-Adds extra Vite plugins to the Vite config.
-
-**Not supported for SSR**.
-If you set `vitePlugins` with SSR, config validation fails.
-Contact us via the [support page] with your use case.
 
 ## \_\_UNSAFE_EXPERIMENTAL\_\_cjsInteropDependencies <Badge type="info" text="Vite only" />
 

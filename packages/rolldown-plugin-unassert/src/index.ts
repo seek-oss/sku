@@ -38,6 +38,7 @@ export interface UnassertPluginOptions extends UnassertOptions {
    * Use the experimental raw transfer of oxc-parser to build the AST.
    * Raw transfer is much faster.
    * The plugin ignores this option if the runtime does not support raw transfer.
+   * The plugin also does not use raw transfer if the OS cannot allocate the 6 GiB of virtual memory that it needs.
    * @default true
    */
   rawTransfer?: boolean;

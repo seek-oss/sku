@@ -4,6 +4,7 @@ import { buildCspHeaders } from './csp.js';
 import { getRequestContextStore } from './ssrRequestContextMiddleware.js';
 import { createSsrRequestContextStore } from './createSsrRequestContextStore.js';
 import { createWebRequest } from './createWebRequest.js';
+import { defaultServerLogger } from './defaultServerLogger.js';
 import { sendResponse } from './sendResponse.js';
 import type {
   RenderAssets,
@@ -12,6 +13,7 @@ import type {
   RenderResult,
   SkuMiddleware,
   SkuOnListen,
+  SkuServerLogger,
 } from './types.js';
 
 export type RenderFunction = (
@@ -24,6 +26,7 @@ export type RenderFunction = (
 
 /** Named exports from sku’s internal `ssr-server` entry (not `SkuServerEntry`). */
 export type SsrServerModule = {
+  logger?: SkuServerLogger;
   middleware?: SkuMiddleware;
   onListen?: SkuOnListen;
   render: RenderFunction;
@@ -41,6 +44,7 @@ export const createHtmlRenderMiddleware =
     cspReportOnlyExtraSources,
     cspReportOnlyReportTo,
     development = false,
+    logger = defaultServerLogger,
     onRenderError,
   }: {
     render: RenderFunction;
@@ -53,6 +57,7 @@ export const createHtmlRenderMiddleware =
     cspReportOnlyExtraSources: CspExtraSources;
     cspReportOnlyReportTo?: ReportingEndpoint;
     development?: boolean;
+    logger?: SkuServerLogger;
     onRenderError?: (error: Error) => void;
   }): RequestHandler =>
   async (req, res, next) => {
@@ -81,7 +86,9 @@ export const createHtmlRenderMiddleware =
           requestContextStore,
           signal: controller.signal,
           development,
-          onError: (error) => console.error(error),
+          onError: (error) => {
+            logger.error({ error }, 'Render stream error');
+          },
         },
         manifest,
       );

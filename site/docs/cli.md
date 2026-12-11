@@ -170,6 +170,30 @@ You should not need to run it by hand.
 sku configure
 ```
 
+In pnpm projects, `sku lint` and `sku format` also keep `pnpm-workspace.yaml` up to date with the sku recommended settings.
+See the [`pnpm-workspace.yaml` synchronization documentation] for more information.
+
+[`pnpm-workspace.yaml` synchronization documentation]: ./linting.md#pnpm-workspaceyaml-synchronization
+
+#### Opt-outs
+
+- Set `"skuSkipConfigure": true` in `package.json` to skip configuration during regular sku commands.
+- Invoking `sku configure` directly always runs the configuration step, even if `skuSkipConfigure` is enabled.
+
+### `configure workspace`
+
+Sync the sku recommended pnpm settings into the `pnpm-workspace.yaml` at the workspace root.
+Use this command in monorepos where the file is above the package directories.
+
+```sh
+sku configure workspace
+```
+
+Add `--check` to check the file without writing to it.
+See the [workspace root documentation] for more information.
+
+[workspace root documentation]: ./linting.md#syncing-the-workspace-root
+
 ## Translations
 
 Translation-specific commands.
@@ -190,33 +214,6 @@ This command supports the following options:
 | Option        | Description                                                                           |
 | ------------- | ------------------------------------------------------------------------------------- |
 | `--watch, -w` | Compile translations again when files change <br> `sku translations compile  --watch` |
-
-### `translations push`
-
-Push translations to Phrase.
-See the documentation on [phrase-specific features] for more information.
-
-```sh
-sku translations push
-```
-
-This command supports the following options:
-
-| Option                 | Description                                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `--auto-translate`     | Tell Phrase to translate any missing keys with machine translation. `sku translations push --auto-translate` |
-| `--delete-unused-keys` | Delete keys that the upload did not reference <br> `sku translations push --delete-unused-keys`              |
-
-### `translations pull`
-
-Pull translations from Phrase.
-See the documentation on [phrase-specific features] for more information.
-
-```sh
-sku translations pull
-```
-
-[phrase-specific features]: ./multi-language.md#phrase-specific-features
 
 ### `translations validate`
 

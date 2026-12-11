@@ -115,8 +115,35 @@ describe('rolldown plugin', () => {
     const plugin = unassert({ variables: ['invariant', 'this.check'] });
 
     expect(plugin.transform).toMatchObject({
-      filter: { code: { include: ['invariant', 'this', 'assert', '\\'] } },
+      filter: {
+        code: { include: ['invariant', 'this.check', 'console.assert'] },
+      },
     });
+  });
+
+  it('skips files that do not contain a variable in its entirety', async () => {
+    const files = {
+      'entry.js': "import './spelled.js';\nimport './split.js';\n",
+      'spelled.js': 'console.assert(1);\nexport const a = 1;\n',
+      // The plugin removes this call if it parses the file.
+      'split.js': "console['assert'](2);\nexport const b = 2;\n",
+    };
+
+    const code = await build(files, { variables: ['console.assert'] });
+
+    expect(code).toMatchInlineSnapshot(`
+      "// split.js
+      console["assert"](2);
+      "
+    `);
+  });
+
+  it('removes `console.assert` written as a computed member in a file that the filter lets through', async () => {
+    const code = await build({
+      'entry.js': "console.assert(1);\nconsole['assert'](2);\n",
+    });
+
+    expect(code).not.toContain('assert');
   });
 });
 

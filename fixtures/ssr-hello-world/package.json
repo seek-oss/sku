@@ -3,14 +3,14 @@
   "type": "module",
   "private": true,
   "dependencies": {
-    "express": "^4.16.3",
+    "express": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "scripts": {
     "start": "sku start-ssr --config=sku-start.config.ts",
     "build": "sku build-ssr --config=sku-build.config.ts",
-    "start:asset-server": "http-server dist -p 4000 --cors"
+    "start:asset-server": "http-server dist/client -p 4000 --cors"
   },
   "devDependencies": {
     "@types/react": "catalog:",

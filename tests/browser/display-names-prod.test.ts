@@ -12,8 +12,8 @@ const { sku, fixturePath } = scopeToFixture('display-names-prod');
 describe('display-names-prod', () => {
   describe.for(bundlers)('bundler: %s', (bundler) => {
     const args: BundlerValues<string[]> = {
-      vite: ['--config', 'sku.config.vite.ts'],
-      webpack: [],
+      vite: [],
+      webpack: ['--config', 'sku.config.webpack.ts'],
     };
 
     describe('build', () => {
@@ -29,8 +29,7 @@ describe('display-names-prod', () => {
       });
 
       it('should add displayNames to React components in rendered HTML', async () => {
-        const distDir = fixturePath('dist');
-        const files = await dirContentsToObject(distDir);
+        const files = await dirContentsToObject(fixturePath('dist/rendered'));
 
         const htmlContent = files['index.html'];
         expect(htmlContent).toBeDefined();

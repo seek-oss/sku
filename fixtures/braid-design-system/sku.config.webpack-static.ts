@@ -8,6 +8,7 @@ import baseConfig from './sku.config.base.js';
 
 export default {
   ...baseConfig,
+  bundler: 'webpack',
 
   clientEntry: 'src/webpack-static/client.tsx',
   renderEntry: 'src/webpack-static/render.tsx',

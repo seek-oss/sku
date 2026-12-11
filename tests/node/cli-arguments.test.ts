@@ -20,7 +20,7 @@ describe('cli-arguments', () => {
 
     expect(
       await process.findByError(
-        "error: too many arguments for 'build'. Expected 0 arguments but got 3.",
+        "error: too many arguments for 'build'. Expected 0 arguments but got 3: extra, arg, provided.",
       ),
     ).toBeInTheConsole();
 

@@ -17,7 +17,7 @@ For day-to-day API detail, prefer the [Getting started](./) topic pages.
   Absolute and CDN URLs are not supported
 - Stop using the config [`public`](../configuration.md#public) assets folder.
   Import assets from modules instead
-- Remove [`dangerouslySetViteConfig`](../configuration.md#dangerouslysetviteconfig) and [`vitePlugins`](../configuration.md#viteplugins).
+- Remove [`dangerouslySetViteConfig`](../configuration.md#dangerouslysetviteconfig) and [`dangerouslySetVitePlugins`](../configuration.md#dangerouslysetviteplugins).
   SSR does not support them.
   Report use-cases via [support](../support.md)
 

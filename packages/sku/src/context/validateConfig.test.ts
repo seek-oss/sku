@@ -178,7 +178,7 @@ describe('validateConfig — SSR dangerouslySetViteConfig', () => {
   });
 });
 
-describe('validateConfig — SSR vitePlugins', () => {
+describe('validateConfig — SSR dangerouslySetVitePlugins', () => {
   let exitSpy: ReturnType<typeof vi.spyOn>;
   let logSpy: ReturnType<typeof vi.spyOn>;
 
@@ -193,7 +193,7 @@ describe('validateConfig — SSR vitePlugins', () => {
     vi.restoreAllMocks();
   });
 
-  it('hard-errors when vitePlugins is set', () => {
+  it('hard-errors when dangerouslySetVitePlugins is set', () => {
     expect(() =>
       validateConfig(
         {
@@ -201,13 +201,13 @@ describe('validateConfig — SSR vitePlugins', () => {
           bundler: 'vite',
           buildType: 'ssr',
           sites: ['default'],
-          vitePlugins: [{ name: 'consumer-plugin' }],
+          dangerouslySetVitePlugins: [{ name: 'consumer-plugin' }],
         },
         {
           bundler: 'vite',
           buildType: 'ssr',
           sites: ['default'],
-          vitePlugins: [{ name: 'consumer-plugin' }],
+          dangerouslySetVitePlugins: [{ name: 'consumer-plugin' }],
         },
       ),
     ).toThrow('process.exit: 1');
@@ -215,11 +215,11 @@ describe('validateConfig — SSR vitePlugins', () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
     const logged = logSpy.mock.calls.join('\n');
     expect(logged).toContain('SSR does not support');
-    expect(logged).toContain('vitePlugins');
+    expect(logged).toContain('dangerouslySetVitePlugins');
     expect(logged).toContain('sku-support');
   });
 
-  it('does not error when vitePlugins is omitted', () => {
+  it('does not error when dangerouslySetVitePlugins is omitted', () => {
     expect(() =>
       validateConfig(
         {
@@ -235,19 +235,19 @@ describe('validateConfig — SSR vitePlugins', () => {
     expect(exitSpy).not.toHaveBeenCalled();
   });
 
-  it('does not error for static Vite when vitePlugins is set', () => {
+  it('does not error for static Vite when dangerouslySetVitePlugins is set', () => {
     expect(() =>
       validateConfig(
         {
           ...defaultSkuConfig,
           bundler: 'vite',
           buildType: 'static',
-          vitePlugins: [{ name: 'consumer-plugin' }],
+          dangerouslySetVitePlugins: [{ name: 'consumer-plugin' }],
         },
         {
           bundler: 'vite',
           buildType: 'static',
-          vitePlugins: [{ name: 'consumer-plugin' }],
+          dangerouslySetVitePlugins: [{ name: 'consumer-plugin' }],
         },
       ),
     ).not.toThrow();
@@ -614,20 +614,35 @@ describe('validateConfig — distSubfolders', () => {
   });
 
   it('rejects the option with buildType ssr', () => {
+    const appSkuConfig = {
+      bundler: 'vite',
+      buildType: 'ssr',
+      sites: ['default'],
+      distSubfolders: true,
+    } satisfies SkuConfig;
+
     expect(() =>
-      validateConfig({
-        ...defaultSkuConfig,
-        bundler: 'vite',
-        buildType: 'ssr',
-        sites: ['default'],
-        distSubfolders: true,
-      }),
+      validateConfig({ ...defaultSkuConfig, ...appSkuConfig }, appSkuConfig),
     ).toThrow('process.exit: 1');
 
     expect(exitSpy).toHaveBeenCalledWith(1);
     const logged = logSpy.mock.calls.join('\n');
     expect(logged).toContain('distSubfolders');
     expect(logged).toContain('buildType: ssr');
+  });
+
+  it('accepts the default with buildType ssr', () => {
+    const appSkuConfig = {
+      bundler: 'vite',
+      buildType: 'ssr',
+      sites: ['default'],
+    } satisfies SkuConfig;
+
+    expect(() =>
+      validateConfig({ ...defaultSkuConfig, ...appSkuConfig }, appSkuConfig),
+    ).not.toThrow();
+
+    expect(exitSpy).not.toHaveBeenCalled();
   });
 
   it.each(['vite', 'webpack'] as const)(
@@ -669,4 +684,60 @@ describe('validateConfig — distSubfolders', () => {
       expect(logged).toContain('reserved');
     },
   );
+});
+
+describe('validateConfig — libraryEntry', () => {
+  let exitSpy: ReturnType<typeof vi.spyOn>;
+  let logSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    exitSpy = vi.spyOn(process, 'exit').mockImplementation((code) => {
+      throw new Error(`process.exit: ${code}`);
+    });
+    logSpy = vi.spyOn(globalThis.console, 'log').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('accepts a library with the webpack bundler', () => {
+    expect(() =>
+      validateConfig({
+        ...defaultSkuConfig,
+        bundler: 'webpack',
+        libraryEntry: 'src/library.js',
+        libraryName: 'MyLibrary',
+      }),
+    ).not.toThrow();
+
+    expect(exitSpy).not.toHaveBeenCalled();
+  });
+
+  it('rejects a library without a libraryName', () => {
+    expect(() =>
+      validateConfig({
+        ...defaultSkuConfig,
+        bundler: 'webpack',
+        libraryEntry: 'src/library.js',
+      }),
+    ).toThrow('process.exit: 1');
+
+    const logged = logSpy.mock.calls.join('\n');
+    expect(logged).toContain('must have a corresponding');
+  });
+
+  it('rejects a library with the default vite bundler', () => {
+    expect(() =>
+      validateConfig({
+        ...defaultSkuConfig,
+        libraryEntry: 'src/library.js',
+        libraryName: 'MyLibrary',
+      } as SkuConfig),
+    ).toThrow('process.exit: 1');
+
+    const logged = logSpy.mock.calls.join('\n');
+    expect(logged).toContain('libraryEntry');
+    expect(logged).toContain("bundler: 'webpack'");
+  });
 });

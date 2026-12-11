@@ -42,6 +42,20 @@ In the file, add translations in the form of `translationKey: { message: "The en
 > You can use any key that you like.
 > We recommend a copy, or a simplified version, of the English translation.
 
+To add translations for another configured language, create a `{language}.translations.json` file alongside `translations.json` in the same `.vocab` folder using the same keys.
+
+**E.g.** `./App.vocab/fr.translations.json`
+
+```json
+{
+  "my key": {
+    "message": "La traduction française"
+  }
+}
+```
+
+Run `sku translations validate` to verify your translation files.
+
 Once created, when you run `yarn start` or `yarn build`, sku creates the files that let you import the translations into your code.
 
 **E.g.** `./App.vocab/index.ts`
@@ -144,70 +158,6 @@ Where it does not, you can set the locale separately in `<VocabProvider>`.
   <App />
 </VocabProvider>
 ```
-
-## Translation Platforms
-
-sku supports specific features from 3rd-party translation platforms.
-Currently the only translations platform supported by sku is [Phrase](https://phrase.com/).
-
-## Phrase-specific Features
-
-### Translation Syncing
-
-You can use sku to synchronize your translations to and from Phrase.
-
-Phrase syncing requires two environment variables: `PHRASE_PROJECT_ID` and `PHRASE_API_TOKEN`.
-
-`PHRASE_PROJECT_ID` must be set to your project's ID.
-You can find it in your project's settings under the "API" section.
-
-`PHRASE_API_TOKEN` must be set to an access token.
-You can create one on the profile settings page.
-
-Push or pull translations with Phrase:
-
-::: code-group
-
-```sh [push]
-$ sku translations push
-```
-
-```sh [pull]
-$ sku translations pull
-```
-
-:::
-
-### Automatic Translation
-
-Phrase can automatically translate content using machine-learning.
-
-You can configure this in your Phrase project.
-Phrase may not automatically translate keys uploaded by the API.
-
-To instruct Phrase to translate keys use `--auto-translate`.
-
-```sh
-$ sku translations push --auto-translate
-```
-
-### Delete Unused Keys
-
-When uploading translations, Phrase identifies keys that exist in the Phrase project, but were not referenced in the upload.
-These keys can be deleted from Phrase by providing the `--delete-unused-keys` flag to `sku translations push`.
-E.g.
-
-```sh
-$ sku translations push --delete-unused-keys
-```
-
-### Tags
-
-The Phrase platform lets you attach tags to translation keys.
-
-sku pushes any tags present in your `translations.json` file to Phrase when you use the `sku translations push` command.
-
-See the [Vocab documentation](https://github.com/seek-oss/vocab#Tags) for how to add tags to your translations.
 
 ## Pseudo-localization
 

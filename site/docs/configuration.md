@@ -46,12 +46,12 @@ Config files can use either TypeScript or JavaScript.
 
 Type: `'webpack' | 'vite'`
 
-Default: `'webpack'`
+Default: `'vite'`
 
 The bundler that sku uses to build the application.
 
-`vite` currently supports static apps only.
 See [Vite support](./vite) for details.
+Set `bundler: 'webpack'` to keep building with webpack, for example for [libraries](./libraries.md) or [webpack SSR](./ssr/webpack-ssr.md) apps.
 
 **Experimental** - Vite supports SSR with experimental Managed Data Mode.
 SSR is server-side rendering at request time.
@@ -264,34 +264,6 @@ export default {
   ],
 } satisfies SkuConfig;
 ```
-
-## dangerouslySetJestConfig
-
-Type: `function`
-
-This function lets you modify sku's Jest configuration.
-Use it only in exceptional cases where standard configuration options cannot solve the problem.
-
-Check that [`setupTests`] does not already cover your needs before you use this function.
-
-Before you modify your Jest configuration, contact us via the [support page] to discuss your requirements and possible alternatives.
-
-> [!WARNING]
-> Sku does not guarantee that its Jest configuration will stay compatible with customizations in this function.
-> You must keep your customizations compatible with sku.
-
-Example:
-
-```ts
-export default {
-  dangerouslySetJestConfig: (skuJestConfig) => ({
-    ...skuJestConfig,
-    someOtherConfig: 'dangerousValue',
-  }),
-} satisfies SkuConfig;
-```
-
-[`setupTests`]: #setupTests
 
 ## dangerouslySetTSConfig
 
@@ -601,6 +573,8 @@ See [Multi-language support](./multi-language.md) for details.
 
 Type: `string`
 
+Bundler: `webpack`
+
 The entry file for the library.
 If you set this option, sku treats the project as a library.
 The file must export the library API.
@@ -617,6 +591,8 @@ export default () => {
 
 Type: `string`
 
+Bundler: `webpack`
+
 The global name of the library.
 Sku adds it to the `window` object as `window[libraryName]`.
 
@@ -624,12 +600,38 @@ Sku adds it to the `window` object as `window[libraryName]`.
 
 Type: `string`
 
+Bundler: `webpack`
+
 The file name of the library.
 Sku writes the main bundle to `dist/${libraryFile}.js`.
 Sku adds the `.js` extension automatically.
 Do not include `.js` in this option.
 
 If you omit `libraryFile`, sku uses `libraryName` instead.
+
+## managedWorkspace
+
+Type: `boolean`
+
+Default: `true`
+
+Whether sku manages the project's `pnpm-workspace.yaml`, keeping it aligned with sku's recommended pnpm settings.
+
+When `true`, `sku lint` checks the file against sku's recommended settings and `sku format` syncs them into it (see [`pnpm-workspace.yaml` synchronization](./linting.md#pnpm-workspaceyaml-synchronization)).
+Set to `false` to skip both, including the `pnpm-plugin-sku` migration check.
+Use this if your project keeps the file but manages its own pnpm settings.
+
+This option does not affect the explicit [`sku configure workspace`](./linting.md#syncing-the-workspace-root) subcommand, which does not read a sku config file.
+
+**Example:**
+
+```typescript
+import type { SkuConfig } from 'sku';
+
+export default {
+  managedWorkspace: false, // [!code highlight]
+} satisfies SkuConfig;
+```
 
 ## pathAliases
 
@@ -834,9 +836,22 @@ This is also the default listen port for the webpack production server.
 
 ## setupTests
 
-Type: `string`
+Type: `string | Array<string> | { dom?: string | Array<string>; node?: string | Array<string> }`
 
-Point to a JS file that runs before your tests to configure the testing environment.
+Point to one or more files that run before your tests to configure the testing environment.
+See [Setting up tests](./testing.md#setting-up-tests).
+
+A string or array of strings applies to the `dom` environment, which runs all tests except `.node.test.*` files.
+Use an object to configure setup files for each environment.
+
+```ts
+export default {
+  setupTests: {
+    dom: './setup-dom-tests.ts',
+    node: './setup-node-tests.ts',
+  },
+} satisfies SkuConfig;
+```
 
 ## sites
 
@@ -945,14 +960,6 @@ Type: `string`
 Default: `dist`
 
 The directory that receives your assets when you run `sku build` or `sku build-ssr`
-
-## testRunner
-
-Type: `'jest' | 'vitest'`
-
-Default: `'jest'`
-
-The test runner that sku uses to run the tests.
 
 ## transformOutputPath <Badge type="info" text="Static only" />
 

@@ -22,7 +22,7 @@ For day-to-day API detail, prefer the [Getting started](./) topic pages.
 - Remove [`dangerouslySetViteConfig`](../configuration.md#dangerouslysetviteconfig) and [`dangerouslySetVitePlugins`](../configuration.md#dangerouslysetviteplugins).
   SSR does not support them.
   Report use-cases via [support](../support.md)
-- Treat Jest → [Vitest](../vitest.md) as a prerequisite (`testRunner: 'vitest'`).
+- Treat Jest → [Vitest](../vitest.md) as a prerequisite.
   Prefer a separate PR.
   Use [`@sku-lib/codemod jest-to-vitest`](../vitest.md#migrating-to-vitest)
 - Replace webpack `baseUrl: '.'` and bare `src/…` imports with `#` subpath imports via [`pathAliases`](../configuration.md#pathaliases).
@@ -62,7 +62,7 @@ export default {
   Remove `serverPort`
 - **Deploy layout:** `node dist/server/server.js` with sibling `client/` + `server/`.
   Deploy only `dist/server/`: it doesn't need `node_modules`
-- Type server-entry `middleware` for Express 4. Install React Router 8 in the app
+- Type server-entry `middleware` for Express 5. Install React Router 8 in the app
 
 ## Routes and request entries
 

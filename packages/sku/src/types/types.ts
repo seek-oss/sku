@@ -134,16 +134,9 @@ interface SkuConfigBase {
    *
    * Vite supports static apps and experimental SSR via `buildType: 'ssr'`.
    *
-   * @default "webpack"
+   * @default "vite"
    */
   bundler?: 'webpack' | 'vite';
-
-  /**
-   * The test runner that sku uses to run the tests.
-   *
-   * @default: "jest"
-   */
-  testRunner?: 'vitest' | 'jest';
 
   /**
    * The client entry point to the app.
@@ -205,19 +198,6 @@ interface SkuConfigBase {
   dangerouslySetESLintConfig?: (
     skuESLintConfig: Linter.Config[],
   ) => Linter.Config[];
-
-  /**
-   * This function provides a way to modify sku's Jest configuration.
-   * It should only be used in exceptional circumstances where a solution cannot be achieved by adjusting standard configuration options.
-   *
-   * Before customizing your Jest configuration, please reach out via the [support page](https://seek-oss.github.io/sku/support) to discuss your requirements and potential alternative solutions.
-   *
-   * Sku provides no guarantees that its Jest configuration will remain compatible with any customizations made within this function.
-   * It is the responsibility of the user to ensure that their customizations are compatible with sku.
-   *
-   * @link https://seek-oss.github.io/sku/configuration#dangerouslysetjestconfig
-   */
-  dangerouslySetJestConfig?: (skuJestConfig: any) => any;
 
   /**
    * This function provides a way to modify sku's TypeScript configuration.
@@ -340,34 +320,17 @@ interface SkuConfigBase {
   languages?: readonly SkuLanguage[];
 
   /**
-   * **Only for libraries**
+   * Whether sku manages the project's `pnpm-workspace.yaml`, keeping it aligned with sku's recommended pnpm settings.
    *
-   * The entry file for the library. If set, sku will assume the project is a library. Must export its API from this file.
+   * When `true`, `sku lint` checks the file against sku's recommended settings and `sku format` syncs them into it.
+   * Set to `false` to skip both, e.g. if your project keeps the file but manages its own pnpm settings.
    *
-   * @link https://seek-oss.github.io/sku/configuration#libraryentry
+   * Does not affect the explicit `sku configure workspace` subcommand.
+   *
+   * @default true
+   * @link https://seek-oss.github.io/sku/configuration#managedworkspace
    */
-  libraryEntry?: string;
-
-  /**
-   * **Only for libraries**
-   *
-   * The global name of the library. Will be added to the `window` object under `window[libraryName]`.
-   *
-   * @link https://seek-oss.github.io/sku/configuration#libraryname
-   */
-  libraryName?: string;
-
-  /**
-   * **Only for libraries**
-   *
-   * The file name of the library. The main bundle of the library will be output to `dist/${libraryFile}.js` - note that the
-   * `.js` extension will be added automatically and should not be included in the configuration option itself.
-   *
-   * If `libraryFile` is not specified then `libraryName` will be used instead.
-   *
-   * @link https://seek-oss.github.io/sku/configuration#libraryfile
-   */
-  libraryFile?: string;
+  managedWorkspace?: boolean;
 
   /**
    * An array of polyfills to be included into all client entry points.
@@ -442,9 +405,20 @@ interface SkuConfigBase {
   /**
    * Point to a JS file that will run before your tests to setup the testing environment.
    *
+   * A string or array of strings applies to the `dom` test environment.
+   * Use an object to configure setup files per environment.
+   *
    * @link https://seek-oss.github.io/sku/configuration#setuptests
    */
-  setupTests?: string | string[];
+  setupTests?:
+    | string
+    | string[]
+    | {
+        /** Setup files for DOM tests (all tests except `.node.test.*` files) */
+        dom?: string | string[];
+        /** Setup files for `.node.test.*` tests */
+        node?: string | string[];
+      };
 
   /**
    * An array of sites the app supports. These usually correspond to each domain the app is hosted under.
@@ -550,6 +524,36 @@ interface WebpackSkuConfig {
    * @link https://seek-oss.github.io/sku/configuration#srcpaths
    */
   srcPaths?: string[];
+
+  /**
+   * **Only for libraries**
+   *
+   * The entry file for the library. If set, sku will assume the project is a library. Must export its API from this file.
+   *
+   * @link https://seek-oss.github.io/sku/configuration#libraryentry
+   */
+  libraryEntry?: string;
+
+  /**
+   * **Only for libraries**
+   *
+   * The global name of the library. Will be added to the `window` object under `window[libraryName]`.
+   *
+   * @link https://seek-oss.github.io/sku/configuration#libraryname
+   */
+  libraryName?: string;
+
+  /**
+   * **Only for libraries**
+   *
+   * The file name of the library. The main bundle of the library will be output to `dist/${libraryFile}.js` - note that the
+   * `.js` extension will be added automatically and should not be included in the configuration option itself.
+   *
+   * If `libraryFile` is not specified then `libraryName` will be used instead.
+   *
+   * @link https://seek-oss.github.io/sku/configuration#libraryfile
+   */
+  libraryFile?: string;
 
   /**
    * This function provides a way to modify sku's Webpack configuration.
@@ -736,9 +740,9 @@ export type CompleteSkuConfig = SkuConfigBase &
 export type SkuConfig = SkuConfigBase &
   (
     | ({
-        bundler?: 'webpack' | undefined;
-      } & WebpackSkuConfig)
-    | ({ bundler: 'vite' } & ViteSkuConfig)
+        bundler?: 'vite' | undefined;
+      } & ViteSkuConfig)
+    | ({ bundler: 'webpack' } & WebpackSkuConfig)
   );
 
 export type Metadata = {

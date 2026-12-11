@@ -170,6 +170,30 @@ You should not need to run it by hand.
 sku configure
 ```
 
+In pnpm projects, `sku lint` and `sku format` also keep `pnpm-workspace.yaml` up to date with the sku recommended settings.
+See the [`pnpm-workspace.yaml` synchronization documentation] for more information.
+
+[`pnpm-workspace.yaml` synchronization documentation]: ./linting.md#pnpm-workspaceyaml-synchronization
+
+#### Opt-outs
+
+- Set `"skuSkipConfigure": true` in `package.json` to skip configuration during regular sku commands.
+- Invoking `sku configure` directly always runs the configuration step, even if `skuSkipConfigure` is enabled.
+
+### `configure workspace`
+
+Sync the sku recommended pnpm settings into the `pnpm-workspace.yaml` at the workspace root.
+Use this command in monorepos where the file is above the package directories.
+
+```sh
+sku configure workspace
+```
+
+Add `--check` to check the file without writing to it.
+See the [workspace root documentation] for more information.
+
+[workspace root documentation]: ./linting.md#syncing-the-workspace-root
+
 ## Translations
 
 Translation-specific commands.

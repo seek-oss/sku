@@ -5,9 +5,8 @@ import type { CompleteSkuConfig } from '../types/types.js';
 const defaultDecorator = <T>(a: T) => a;
 
 export default {
-  bundler: 'webpack',
+  bundler: 'vite',
   buildType: undefined,
-  testRunner: 'jest',
   clientEntry: 'src/client.tsx',
   renderEntry: 'src/render.tsx',
   serverEntry: 'src/server.tsx',
@@ -32,10 +31,10 @@ export default {
   entrySideEffects: [],
   libraryName: undefined,
   libraryFile: undefined,
+  managedWorkspace: true,
   sourceMapsProd: true,
   displayNamesProd: false,
   distSubfolders: true,
-  dangerouslySetJestConfig: defaultDecorator,
   dangerouslySetESLintConfig: defaultDecorator,
   dangerouslySetTSConfig: defaultDecorator,
   // Since dangerouslySetWebpackConfig is in a union type, we need to pass the generic type to satisfy type checking.

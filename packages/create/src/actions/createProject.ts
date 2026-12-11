@@ -7,13 +7,13 @@ import {
   packageManager,
 } from '@sku-private/utils';
 import { accentLight, banner } from '@sku-private/utils/console';
+import { syncPnpmWorkspaceConfig } from '@sku-private/utils/pnpm-workspace';
 import { generatePackageJson } from '../generators/packageJson.js';
 import { generateTemplateFiles } from '../generators/templates.js';
 import { installDependencies } from '../services/install.js';
 import { formatProject } from '../services/format.js';
 import { validatePackageName } from '../validation/packageName.js';
 import type { Template } from '../types/index.js';
-import { generatePnpmWorkspaceYaml } from '../generators/pnpmWorkspace.js';
 
 interface CreateProjectOptions {
   targetDir: string;
@@ -44,7 +44,7 @@ export const createProject = async ({
   });
 
   if (packageManager === 'pnpm') {
-    await generatePnpmWorkspaceYaml(targetPath);
+    await syncPnpmWorkspaceConfig({ targetDir: targetPath, create: true });
   }
 
   await generateTemplateFiles(targetPath, {

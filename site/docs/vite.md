@@ -5,7 +5,7 @@
 [Vite] is a frontend build tool.
 It serves files on demand over native ESM.
 It also provides hot module reloading.
-Sku supports Vite as an alternative to the Webpack bundler since v15.
+Sku has supported Vite since v15, and it is the default bundler.
 
 ## Limitations
 
@@ -60,18 +60,14 @@ Given [Jest's current limitations with ESM], you will likely need to implement b
 It supports ESM without extra setup.
 It integrates with the Vite ecosystem.
 Its API is similar to Jest.
-These features make it a replacement for Jest in `sku` applications, especially given [Jest's current limitations with ESM].
-**Because of these limitations, you will likely need to migrate to Vitest at the same time as migrating to ESM, or before that.**
+Since sku 17, Vitest is the only test runner that sku supports.
+If your app still uses Jest, migrate to Vitest first.
+**Because of [Jest's current limitations with ESM], you will likely need to migrate to Vitest at the same time as migrating to ESM, or before that.**
 
-See [sku's vitest documentation](./vitest.md) for how to migrate to Vitest.
+See [sku's Jest to Vitest migration guide](./vitest.md) for how to migrate to Vitest.
 
 [Vitest]: https://vitest.dev/
 [Jest's current limitations with ESM]: https://jestjs.io/docs/ecmascript-modules
-[test runner]: ./configuration.md#testrunner
-[Vitest CLI]: https://vitest.dev/guide/cli.html
-[codemod]: https://codemod.com/registry/jest-vitest
-[Migrating from Jest to Vitest]: https://vitest.dev/guide/migration.html#jest
-[Vitest globals]: https://vitest.dev/config/#globals
 
 ### Migrating to ESM
 
@@ -201,14 +197,15 @@ After you migrate to Vite, use [`import.meta.hot`][Vite HMR API] for hot module 
 
 ## Migrating to Vite
 
-To bundle your applications with Vite, set [`bundler`][bundler] in your `sku` config:
+Vite is the default [`bundler`][bundler].
+To bundle your applications with Vite, remove `bundler: 'webpack'` from your `sku` config:
 
 ```ts
 // sku.config.ts
 import type { SkuConfig } from 'sku';
 
 export default {
-  bundler: 'vite',
+  bundler: 'webpack', // [!code --]
 } satisfies SkuConfig;
 ```
 

@@ -2,6 +2,11 @@
 
 [PNPM config dependency] for `sku` that configures recommended PNPM settings.
 
+> [!WARNING]
+> This package is deprecated and will no longer receive updates.
+> `sku` now writes its recommended pnpm settings directly into `pnpm-workspace.yaml`.
+> To migrate, upgrade `sku` and run `sku format`, which removes `pnpm-plugin-sku` from `configDependencies`.
+
 ## Usage
 
 > [!IMPORTANT]

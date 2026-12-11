@@ -1,5 +1,29 @@
 # @sku-lib/create
 
+## 2.0.0
+
+### Major Changes
+
+- Remove the `webpack` template ([#1778](https://github.com/seek-oss/sku/pull/1778))
+
+  **BREAKING CHANGE**
+
+  `--template webpack` is no longer supported, and the interactive prompt no longer offers it.
+  The available templates are `vite` and `ssr`, which both use Vite and Vitest.
+  An unknown `--template` value now fails with an error that lists the available templates.
+
+### Minor Changes
+
+- New projects are scaffolded with recommended pnpm settings written directly into `pnpm-workspace.yaml`, rather than installing `pnpm-plugin-sku`. ([#1718](https://github.com/seek-oss/sku/pull/1718))
+
+- Update templates for the new `sku` defaults ([#1776](https://github.com/seek-oss/sku/pull/1776))
+
+  The `vite` and `ssr` templates no longer set `testRunner: 'vitest'` or `bundler: 'vite'` in `sku.config.ts`, because these are now the defaults in `sku`.
+
+### Patch Changes
+
+- Update `commander` dependency from `^14.0.1` to `^15.1.0` ([#1807](https://github.com/seek-oss/sku/pull/1807))
+
 ## 1.5.0
 
 ### Minor Changes

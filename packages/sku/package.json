@@ -1,6 +1,6 @@
 {
   "name": "sku",
-  "version": "16.10.0",
+  "version": "17.0.0",
   "description": "Front-end development toolkit, powered by Vite, Vanilla Extract and Vitest",
   "types": "./dist/index.d.mts",
   "bin": {

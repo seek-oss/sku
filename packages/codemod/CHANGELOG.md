@@ -1,5 +1,13 @@
 # @sku-lib/codemod
 
+## 1.5.1
+
+### Patch Changes
+
+- Update `commander` dependency from `^14.0.1` to `^15.1.0` ([#1807](https://github.com/seek-oss/sku/pull/1807))
+
+- Update `obug` dependency from `^2.1.3` to `^3.0.0` ([#1807](https://github.com/seek-oss/sku/pull/1807))
+
 ## 1.5.0
 
 ### Minor Changes

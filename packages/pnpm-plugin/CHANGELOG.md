@@ -1,5 +1,15 @@
 # pnpm-plugin-sku
 
+## 0.2.2
+
+### Patch Changes
+
+- Deprecate `pnpm-plugin-sku` ([#1718](https://github.com/seek-oss/sku/pull/1718))
+
+  `sku` now writes its recommended pnpm settings directly into `pnpm-workspace.yaml`, so this plugin is deprecated and will no longer receive updates.
+
+  To migrate, upgrade `sku` and run `sku format`. This removes `pnpm-plugin-sku` from `configDependencies` and adds the recommended settings to `pnpm-workspace.yaml`.
+
 ## 0.2.1
 
 ### Patch Changes

@@ -1,5 +1,234 @@
 # sku
 
+## 17.0.0
+
+### Major Changes
+
+- Change the default `bundler` to `vite` ([#1776](https://github.com/seek-oss/sku/pull/1776))
+
+  **BREAKING CHANGE**
+
+  `bundler` now defaults to `'vite'` instead of `'webpack'`.
+  Apps that don't set `bundler` will build and serve with Vite.
+  Apps that have not yet migrated to Vite should set `bundler: 'webpack'`.
+
+  Webpack-only options, such as `dangerouslySetWebpackConfig`, `srcPaths` and `serverPort`, now cause a type error unless the config sets `bundler: 'webpack'`.
+
+  Library mode is only supported with webpack.
+  `libraryEntry`, `libraryName` and `libraryFile` are now only available on the webpack config type, and config validation fails when `libraryEntry` is used without `bundler: 'webpack'`.
+
+- Remove Jest support. Vitest is now the only test runner. ([#1776](https://github.com/seek-oss/sku/pull/1776))
+
+  **BREAKING CHANGE**
+
+  `sku test` always runs Vitest, for both the `vite` and `webpack` bundlers.
+  Install `vitest` in your app's `devDependencies` to run tests.
+
+  The following have been removed:
+
+  - The `testRunner` option.
+  - The `dangerouslySetJestConfig` option. Use `dangerouslySetVitestConfig` instead.
+  - The `sku/jest-preset` export.
+  - The Jest ESLint rules. sku always uses the Vitest ESLint rules.
+  - The `jest` types in the generated `tsconfig.json`.
+
+  Follow the [Jest to Vitest migration guide](https://seek-oss.github.io/sku/vitest) to migrate your tests. It includes a codemod and a prompt for AI coding agents.
+
+- `vite`: Rename `vitePlugins` to `dangerouslySetVitePlugins` ([#1800](https://github.com/seek-oss/sku/pull/1800))
+
+  The `vitePlugins` config option has been renamed to `dangerouslySetVitePlugins` to signal that custom Vite plugins are an escape hatch.
+  Its behaviour is unchanged: it accepts an array of Vite plugins and is still not supported for SSR.
+
+  **MIGRATION GUIDE**
+
+  ```diff
+   export default {
+     bundler: 'vite',
+  -  vitePlugins: [myPlugin()],
+  +  dangerouslySetVitePlugins: [myPlugin()],
+   } satisfies SkuConfig;
+  ```
+
+- Upgrade to Express 5 and `webpack-dev-server` 6 ([#1773](https://github.com/seek-oss/sku/pull/1773))
+
+  **BREAKING CHANGE:**
+
+  Sku now requires Express 5. Your app and middleware may need to be updated to use Express 5.
+
+  **MIGRATION GUIDE**
+
+  1. Upgrade `express` to `^5.2.1` in your app, and `@types/express` to `^5.0.6` if you use it.
+     Upgrade any Express middleware you depend on to a version that supports Express 5.
+     Express's [migration guide](https://expressjs.com/en/guide/migrating-5.html) covers the full list of changes.
+
+  2. Update route paths in your server `middleware` and `devServerMiddleware` files.
+     Express 5 uses `path-to-regexp` v8, so bare wildcards and optional parameters throw at startup:
+
+     ```diff
+     - app.get('*', handler);
+     + app.get('/{*splat}', handler);
+
+     - app.get('/users/:id?', handler);
+     + app.get('/users{/:id}', handler);
+     ```
+
+  3. Check how your app reads query strings.
+     Express 5 defaults to the `simple` query parser, so `?a[b]=c` is no longer parsed into a nested object.
+     If you rely on nested query values, restore the old behaviour in your server entry `middleware`:
+
+     ```ts
+     app.set('query parser', 'extended');
+     ```
+
+     `req.query` is also now a read-only getter, so assignments like `req.query = …` no longer work.
+
+  4. Remove use of APIs that Express 5 removed, such as `app.del()`, `req.param()`, `res.json(status, body)`, `res.send(status)` and `res.redirect('back')`.
+
+  5. Fix any type errors from `@types/express` 5, make sure tests pass and that the dev server starts without errors.
+
+- Drop support for React 18.x ([#1767](https://github.com/seek-oss/sku/pull/1767))
+
+  **BREAKING CHANGE**
+
+  React 18 is no longer supported. Consumers must upgrade to React 19. Follow the [React 19 upgrade guide] and make sure any dependencies that rely on React are compatible with React 19.
+
+  The "React 18 or below detected" warning shown by `sku configure` has been removed.
+
+  [React 19 upgrade guide]: https://react.dev/blog/2024/04/25/react-19-upgrade-guide
+
+- Upgrade `jsdom` to v31 for Vitest's `jsdom` test environment. ([#1781](https://github.com/seek-oss/sku/pull/1781))
+
+  **BREAKING CHANGE**
+
+  sku now depends on `jsdom` v31 directly. Previously, apps got `jsdom` v26 through `jest-environment-jsdom`.
+  Please review [the breaking changes](https://npmx.dev/package-changelog/jsdom) between v26 and v31.
+
+- `vite`: Stop using Babel plugins for transformations ([#1811](https://github.com/seek-oss/sku/pull/1811))
+
+  **BREAKING CHANGE**
+
+  When using `bundler: 'vite'`, sku no longer runs Babel plugins on your code. This removes the following transformations:
+
+  - `babel-plugin-macros`: Babel plugin macros are no longer supported.
+  - `babel-plugin-transform-react-remove-prop-types`: `propTypes` are no longer stripped from production builds. Ideally, you should not depend on React dependencies that still rely on `propTypes`.
+  - `@babel/plugin-transform-react-constant-elements`: The React constant elements transform has been removed, as it clashes with our planned future support for the React Compiler.
+
+  This change only affects Vite. Apps using `bundler: 'webpack'` still use Babel and are unaffected.
+
+- Remove Phrase integration (`sku translations push` and `sku translations pull`) ([#1804](https://github.com/seek-oss/sku/pull/1804))
+
+  **BREAKING CHANGE**
+
+  The `sku translations push` and `sku translations pull` commands and the `@vocab/phrase` dependency have been removed due to lack of use.
+  `sku translations compile` and `sku translations validate` remain unchanged.
+
+  If you still require Phrase integration, install and invoke `@vocab/cli` directly instead (`vocab push` / `vocab pull`).
+
+- `lint|format`: Manage recommended pnpm settings directly in `pnpm-workspace.yaml` instead of injecting them at runtime via `pnpm-plugin-sku`. ([#1718](https://github.com/seek-oss/sku/pull/1718))
+
+  **BREAKING CHANGE**:
+
+  Sku-managed settings are marked with a `[sku_managed]` comment. `sku lint` now checks that these settings are up to date, and `sku format` writes any required changes, including removing `pnpm-plugin-sku` from `configDependencies`.
+
+  Values can be user-managed by removing the `[sku_managed]` comment from any setting or entry. However, user settings that match sku's defaults will always be re-adopted with the marker.
+
+  To opt out of workspace management entirely, set `managedWorkspace: false` in your sku config. This skips the `sku lint` check and the `sku format` sync. It defaults to `true` and does not affect the explicit `sku configure workspace` subcommand.
+
+  To migrate an existing project, run `sku format` and commit the resulting diff.
+
+- Enable `distSubfolders` by default ([#1777](https://github.com/seek-oss/sku/pull/1777))
+
+  **BREAKING CHANGE**
+
+  `distSubfolders` now defaults to `true`.
+  Build output is split into subfolders instead of being written to the root of `dist`.
+
+  See the [`distSubfolders`](https://seek-oss.github.io/sku/docs/configuration#distsubfolders) docs for more details.
+
+  If you deploy your app with a static site deployment tool, you may need to update its settings to match the new output structure.
+  If you use a SEEK-managed deployment package, upgrade it to a version that supports the new output structure.
+
+- Update `path-to-regexp` dependency from `^8.4.2` to `^9.0.1` ([#1807](https://github.com/seek-oss/sku/pull/1807))
+
+  **BREAKING CHANGE**
+
+  Routes with multiple parameters in a single path segment are now matched differently. Previously the first parameter was greedy, now the last one is.
+  For example, given the route `/:file.:ext` and the path `/foo.json.html`, `file` was previously `foo.json` and `ext` was `html`. Now, `file` is `foo` and `ext` is `json.html`.
+
+  Review any routes that have two or more parameters in a single segment.
+  See the [`path-to-regexp` v9.0.0 release notes](https://github.com/pillarjs/path-to-regexp/releases/tag/v9.0.0) for more details.
+
+- `sku test`: Add support for `.node.test.*` files ([#1803](https://github.com/seek-oss/sku/pull/1803))
+
+  Files matching `*.node.test.*` run in the regular `node` environment instead of `jsdom`.
+
+  [`setupTests`](https://seek-oss.github.io/sku/configuration#setuptests) now also accepts an object with `dom` and `node` keys to configure setup files per environment. A string or array applies to the `dom` environment only, so `.node.test.*` files no longer run the setup files unless configured via `setupTests.node`.
+
+  **EXAMPLE USAGE:**
+
+  ```ts
+  // sku.config.ts
+  import type { SkuConfig } from 'sku';
+
+  export default {
+    setupTests: {
+      dom: ['./setup-dom-tests.ts'],
+      node: ['./setup-node-tests.ts'],
+    },
+  } satisfies SkuConfig;
+  ```
+
+- `sku test`: Use the `threads` pool by default ([#1805](https://github.com/seek-oss/sku/pull/1805))
+
+  **BREAKING CHANGE**
+
+  Vitest now runs tests in worker threads (`pool: 'threads'`) instead of the Vitest default, `forks`. This applies to both `dom` and `node` tests.
+
+  `threads` is expected to be slightly more performant than `forks`, and the tradeoffs between the two are unlikely to be relevant to consumers.
+
+  To continue using the previous behavior, pass `--pool=forks` or set `pool` with `dangerouslySetVitestConfig`.
+
+  See the Vitest [`pool` documentation](https://vitest.dev/config/pool) for the differences between the options.
+
+- `sku test`: Require `vitest` v5 ([#1803](https://github.com/seek-oss/sku/pull/1803))
+
+  `vitest` v4 is no longer supported. Please update `vitest` to v5.
+
+### Minor Changes
+
+- Update `prettier` dependency from `~3.9.0` to `~3.10.0` ([#1810](https://github.com/seek-oss/sku/pull/1810))
+
+  This change may result in some code formatting changes. Please review [the Prettier 3.10.0 release notes].
+
+  [the Prettier 3.10.0 release notes]: https://prettier.io/blog/2026/11/11/3.10.0
+
+- `configure`: Add a `sku configure workspace` subcommand that syncs the `pnpm-workspace.yaml` at the workspace root. ([#1718](https://github.com/seek-oss/sku/pull/1718))
+
+  Run `sku configure workspace` to apply sku's recommended pnpm workspace configurations to the `pnpm-workspace.yaml` at the workspace root. This will also create the file if it doesn't exist.
+
+  Run `sku configure workspace --check` to check the workspace configurations against sku's recommended settings. This command will fail if the file is missing.
+
+  This command allows syncing and checking the workspace configuration manually even if `managedWorkspace` is set to `false`.
+
+### Patch Changes
+
+- Update `renderToStringAsync` to use React's API designed for static site generation ([#1768](https://github.com/seek-oss/sku/pull/1768))
+
+- Update generated TypeScript config to improve monorepo support ([#1809](https://github.com/seek-oss/sku/pull/1809))
+
+- Update `commander` dependency from `^14.0.1` to `^15.1.0` ([#1807](https://github.com/seek-oss/sku/pull/1807))
+
+- Update `node-html-parser` dependency from `^7.0.1` to `^9.0.14` ([#1807](https://github.com/seek-oss/sku/pull/1807))
+
+- Update `obug` dependency from `^2.1.3` to `^3.0.0` ([#1807](https://github.com/seek-oss/sku/pull/1807))
+
+- Update `react-refresh` dependency from `^0.18.0` to `^0.19.0` ([#1807](https://github.com/seek-oss/sku/pull/1807))
+
+- Update `sort-package-json` dependency from `^3.6.0` to `^4.1.0` ([#1807](https://github.com/seek-oss/sku/pull/1807))
+
+- Updated dependencies [[`30fef12`](https://github.com/seek-oss/sku/commit/30fef125e77291aaf971d893f5a1ca2552667add), [`2499025`](https://github.com/seek-oss/sku/commit/2499025ee765416bd678d4e6d6b49445a11e9be3)]:
+  - @sku-lib/vite@3.0.0
+
 ## 16.10.0
 
 ### Minor Changes

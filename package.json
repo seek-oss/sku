@@ -73,7 +73,7 @@
     "markdownlint-cli2": "^0.23.2",
     "nano-staged": "catalog:",
     "playwright": "^1.60.0",
-    "prettier": "~3.9.0",
+    "prettier": "~3.10.0",
     "prettier-plugin-sentences-per-line": "^0.2.4",
     "renovate-config-seek": "^0.4.0",
     "tsdown": "^0.22.0",

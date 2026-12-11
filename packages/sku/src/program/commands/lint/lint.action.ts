@@ -1,5 +1,6 @@
 import { check as esLintCheck } from '../../../services/eslint/runESLint.js';
 import { check as prettierCheck } from '../../../services/prettier.js';
+import { pnpmWorkspaceCheck } from '../../../services/pnpmWorkspace.js';
 import { runTsc } from '../../../services/typescript/runTsc.js';
 
 import provider from '../../../services/telemetry/index.js';
@@ -23,6 +24,11 @@ export const lintAction = async (
   await runVocabCompile(skuContext);
 
   const checks: LintCheck[] = [
+    {
+      name: 'pnpm workspace',
+      run: pnpmWorkspaceCheck,
+      skip: !skuContext.managedWorkspace,
+    },
     {
       name: 'Path alias imports',
       run: () => checkPathAliasImports(skuContext.pathAliases),

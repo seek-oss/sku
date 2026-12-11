@@ -31,6 +31,7 @@ export default {
   entrySideEffects: [],
   libraryName: undefined,
   libraryFile: undefined,
+  managedWorkspace: true,
   sourceMapsProd: true,
   displayNamesProd: false,
   distSubfolders: true,

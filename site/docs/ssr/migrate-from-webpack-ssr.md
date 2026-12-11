@@ -62,7 +62,7 @@ export default {
   Remove `serverPort`
 - **Deploy layout:** `node dist/server/server.js` with sibling `client/` + `server/`.
   Deploy only `dist/server/`: it doesn't need `node_modules`
-- Type server-entry `middleware` for Express 4. Install React Router 8 in the app
+- Type server-entry `middleware` for Express 5. Install React Router 8 in the app
 
 ## Routes and request entries
 

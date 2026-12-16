@@ -1,5 +1,23 @@
 # @sku-lib/vite
 
+## 3.0.0
+
+### Major Changes
+
+- Drop support for React 18.x ([#1767](https://github.com/seek-oss/sku/pull/1767))
+
+  **BREAKING CHANGE**
+
+  React 18 is no longer supported. Consumers must upgrade to React 19. Follow the [React 19 upgrade guide] and make sure any dependencies that rely on React are compatible with React 19.
+
+  The "React 18 or below detected" warning shown by `sku configure` has been removed.
+
+  [React 19 upgrade guide]: https://react.dev/blog/2024/04/25/react-19-upgrade-guide
+
+### Patch Changes
+
+- Update `obug` dependency from `^2.1.3` to `^3.0.0` ([#1807](https://github.com/seek-oss/sku/pull/1807))
+
 ## 2.0.4
 
 ### Patch Changes

@@ -24,8 +24,7 @@ export const validateAction = async ({
 
     if (!valid) {
       console.error(critical('Translation validation failed'));
-      process.exit(1);
-      return;
+      return process.exit(1);
     }
 
     log('Successfully validated translations');

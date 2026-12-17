@@ -3,7 +3,7 @@ import { validate } from '@vocab/core';
 import { getResolvedVocabConfig } from '../../helpers/translation-helpers.js';
 import { configureProject } from '../../../../../utils/configure.js';
 import type { SkuContext } from '../../../../../context/createSkuContext.js';
-import { accentLight, strong } from '@sku-private/utils/console';
+import { accentLight, critical, strong } from '@sku-private/utils/console';
 
 const log = (message: string) => console.log(accentLight(message));
 
@@ -20,7 +20,14 @@ export const validateAction = async ({
     });
 
     log('Validating translations...');
-    await validate(vocabConfigFromSkuConfig);
+    const valid = await validate(vocabConfigFromSkuConfig);
+
+    if (!valid) {
+      console.error(critical('Translation validation failed'));
+      process.exit(1);
+      return;
+    }
+
     log('Successfully validated translations');
   } catch (e) {
     if (e) {

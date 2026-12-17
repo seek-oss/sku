@@ -1,5 +1,4 @@
-import { validate } from '@vocab/core';
-
+import { validateVocab } from '../../../../../services/vocab/runVocab.js';
 import { getResolvedVocabConfig } from '../../helpers/translation-helpers.js';
 import { configureProject } from '../../../../../utils/configure.js';
 import type { SkuContext } from '../../../../../context/createSkuContext.js';
@@ -20,7 +19,10 @@ export const validateAction = async ({
     });
 
     log('Validating translations...');
-    await validate(vocabConfigFromSkuConfig);
+    await validateVocab({
+      vocabConfig: vocabConfigFromSkuConfig,
+      skuContext,
+    });
     log('Successfully validated translations');
   } catch (e) {
     if (e) {

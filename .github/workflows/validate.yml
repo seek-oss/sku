@@ -75,7 +75,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ['1/2', '2/2']
+        shard_index: [1, 2]
     env:
       CI: true
     timeout-minutes: 30
@@ -105,5 +105,25 @@ jobs:
       - name: Install Playwright Browsers
         run: pnpm exec playwright install chromium --with-deps --no-shell
 
+      - name: Restore shard 1 timings
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/vitest-timings/shard-1.json
+          key: vitest-timings-browser-1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: vitest-timings-browser-1-
+
+      - name: Restore shard 2 timings
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/vitest-timings/shard-2.json
+          key: vitest-timings-browser-2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: vitest-timings-browser-2-
+
       - name: Test
-        run: aa-exec --profile=chrome pnpm run test --project browser --shard=${{ matrix.shard }}
+        run: aa-exec --profile=chrome pnpm run test --project browser --shard=${{ matrix.shard_index }}/2
+
+      - name: Save shard timings
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/vitest-timings/shard-${{ matrix.shard_index }}.json
+          key: vitest-timings-browser-${{ matrix.shard_index }}-${{ github.run_id }}-${{ github.run_attempt }}

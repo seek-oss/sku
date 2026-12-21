@@ -1,43 +1,65 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { defaultExclude, defineConfig } from 'vitest/config';
-import { BaseSequencer, type TestSpecification } from 'vitest/node';
+import {
+  BaseSequencer,
+  type Reporter,
+  type TestModule,
+  type TestSpecification,
+  type Vitest,
+} from 'vitest/node';
 import { TEST_TIMEOUT } from '@sku-private/test-utils/constants';
 
 const defaultInclude = '**/*.{test,spec}.?(c|m)[jt]s?(x)';
 const rolldownPluginUnassertTests = 'packages/rolldown-plugin-unassert';
+const TIMINGS_DIR = path.join('node_modules', '.cache', 'vitest-timings');
 
-// Approximate CI durations (in seconds) for the slowest test suites so `--shard`
-// distributes heavy suites evenly instead of relying on path-hash luck.
-const SUITE_WEIGHTS: Record<string, number> = {
-  'tests/browser/storybook-config.test.ts': 106,
-  'tests/browser/braid-design-system.test.ts': 92,
-  'tests/browser/security-controls.test.ts': 52,
-  'tests/browser/typescript-css-modules.test.ts': 45,
-  'tests/browser/ssr-hello-world.test.ts': 42,
-  'tests/browser/assertion-removal.test.ts': 40,
-  'tests/browser/translations.test.ts': 33,
-  'tests/node/pnpm-workspace-config.test.ts': 30,
-  'tests/browser/styling.test.ts': 28,
-  'tests/browser/sku-with-https.test.ts': 25,
-  'tests/browser/multiple-routes.test.ts': 25,
-  'tests/node/lint-format.test.ts': 23,
-  'tests/browser/public-assets.test.ts': 22,
-  'tests/browser/sku-webpack-plugin.test.ts': 21,
-  'tests/browser/ssr-document.test.ts': 19,
-  'tests/browser/custom-src-paths.test.ts': 18,
-  'tests/node/test-command.test.ts': 17,
-  'tests/browser/logging.test.ts': 17,
-  'tests/browser/suspense.test.ts': 14,
-  'tests/browser/polyfills.test.ts': 14,
+interface ShardTimingsFile {
+  updatedAt: number;
+  durations: Record<string, number>;
+}
+
+const toRelativePosixPath = (root: string, filePath: string) =>
+  path.relative(root, filePath).replaceAll('\\', '/');
+
+const loadCachedTimings = (root: string): Record<string, number> => {
+  const dir = path.join(root, TIMINGS_DIR);
+  if (!fs.existsSync(dir)) {
+    return {};
+  }
+
+  const files: ShardTimingsFile[] = [];
+  for (const entry of fs.readdirSync(dir)) {
+    if (!entry.endsWith('.json')) {
+      continue;
+    }
+    try {
+      const parsed = JSON.parse(
+        fs.readFileSync(path.join(dir, entry), 'utf8'),
+      ) as ShardTimingsFile;
+      if (parsed && typeof parsed.durations === 'object') {
+        files.push(parsed);
+      }
+    } catch {
+      // Ignore corrupt or partial cache files
+    }
+  }
+
+  files.sort((a, b) => (a.updatedAt ?? 0) - (b.updatedAt ?? 0));
+
+  const merged: Record<string, number> = {};
+  for (const file of files) {
+    Object.assign(merged, file.durations);
+  }
+  return merged;
 };
 
-const DEFAULT_PROJECT_WEIGHTS: Record<string, number> = {
-  browser: 10,
-  node: 5,
-  unit: 1,
+const median = (values: number[]) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? 1;
 };
 
-class WeightedShardSequencer extends BaseSequencer {
+class CachedTimingsSequencer extends BaseSequencer {
   async shard(files: TestSpecification[]): Promise<TestSpecification[]> {
     const { config } = this.ctx;
     if (!config.shard) {
@@ -45,15 +67,18 @@ class WeightedShardSequencer extends BaseSequencer {
     }
 
     const { index, count } = config.shard;
+    const cachedTimings = loadCachedTimings(config.root);
+    const cachedValues = Object.values(cachedTimings);
+    const fallbackDuration =
+      cachedValues.length > 0 ? median(cachedValues) : undefined;
+
     const weighted = files
       .map((spec) => {
-        const relativePath = path
-          .relative(config.root, spec.moduleId)
-          .replaceAll('\\', '/');
+        const relativePath = toRelativePosixPath(config.root, spec.moduleId);
         const weight =
-          SUITE_WEIGHTS[relativePath] ??
-          DEFAULT_PROJECT_WEIGHTS[spec.project.name] ??
-          1;
+          cachedTimings[relativePath] ??
+          fallbackDuration ??
+          fs.statSync(spec.moduleId).size;
         return { spec, relativePath, weight };
       })
       .sort(
@@ -79,6 +104,38 @@ class WeightedShardSequencer extends BaseSequencer {
   }
 }
 
+class TimingsCacheReporter implements Reporter {
+  private vitest?: Vitest;
+
+  onInit(vitest: Vitest) {
+    this.vitest = vitest;
+  }
+
+  onTestRunEnd(testModules: readonly TestModule[]) {
+    const shard = this.vitest?.config.shard;
+    const root = this.vitest?.config.root;
+    if (!shard || !root) {
+      return;
+    }
+
+    const durations: Record<string, number> = {};
+    for (const testModule of testModules) {
+      const duration = Math.round(testModule.diagnostic().duration);
+      if (duration > 0) {
+        durations[toRelativePosixPath(root, testModule.moduleId)] = duration;
+      }
+    }
+
+    const dir = path.join(root, TIMINGS_DIR);
+    fs.mkdirSync(dir, { recursive: true });
+    const payload: ShardTimingsFile = { updatedAt: Date.now(), durations };
+    fs.writeFileSync(
+      path.join(dir, `shard-${shard.index}.json`),
+      JSON.stringify(payload, null, 2),
+    );
+  }
+}
+
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
@@ -95,10 +152,11 @@ export default defineConfig({
     hookTimeout: TEST_TIMEOUT + 1000,
     maxWorkers: '80%',
     pool: 'threads',
+    reporters: ['default', new TimingsCacheReporter()],
     restoreMocks: true,
     retry: 1,
     sequence: {
-      sequencer: WeightedShardSequencer,
+      sequencer: CachedTimingsSequencer,
     },
     // Increasing the number so functions using TEST_TIMEOUT can timeout before the test does.
     testTimeout: TEST_TIMEOUT + 1000,

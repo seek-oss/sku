@@ -40,8 +40,36 @@ jobs:
       - name: Build docs
         run: pnpm build:docs
 
-  test:
-    name: Test
+  test-node:
+    name: Test (unit & node)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    env:
+      CI: true
+    timeout-minutes: 30
+    steps:
+      - name: Check out Repo
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          cache: pnpm
+          node-version-file: .nvmrc
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Sku
+        run: pnpm build
+
+      - name: Test
+        run: pnpm run test --project unit --project node
+
+  test-browser:
+    name: Test (browser)
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     strategy:
@@ -78,4 +106,4 @@ jobs:
         run: pnpm exec playwright install chromium --with-deps --no-shell
 
       - name: Test
-        run: aa-exec --profile=chrome pnpm run test --shard=${{ matrix.shard }}
+        run: aa-exec --profile=chrome pnpm run test --project browser --shard=${{ matrix.shard }}

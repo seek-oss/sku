@@ -154,6 +154,7 @@
     "svgo-loader": "^5.0.0",
     "terser-webpack-plugin": "^5.1.4",
     "tiny-open": "^1.3.0",
+    "@typescript/native": "catalog:",
     "tinyexec": "^1.2.4",
     "typescript": "catalog:",
     "vite": "catalog:",

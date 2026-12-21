@@ -76,6 +76,7 @@
     "prettier": "~3.10.0",
     "prettier-plugin-sentences-per-line": "^0.2.4",
     "renovate-config-seek": "^0.4.0",
+    "@typescript/native": "catalog:",
     "tsdown": "^0.22.0",
     "tsx": "^4.19.4",
     "typescript": "catalog:",

@@ -6,13 +6,14 @@ import type { SpawnOptions } from 'node:child_process';
 const require = createRequire(import.meta.url);
 
 const resolveBin = (packageName: string, binName: string | undefined) => {
-  const packageJson = require(`${packageName}/package.json`);
+  const packageJsonPath = require.resolve(`${packageName}/package.json`);
+  const packageJson = require(packageJsonPath);
   const binPath =
     typeof packageJson.bin === 'string'
       ? packageJson.bin
       : packageJson.bin[binName || packageName];
 
-  return require.resolve(path.join(packageName, binPath));
+  return path.resolve(path.dirname(packageJsonPath), binPath);
 };
 
 const spawnPromise = async (

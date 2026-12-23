@@ -1,5 +1,4 @@
-import { compile } from '@vocab/core';
-
+import { compileVocab } from '../../../../../services/vocab/runVocab.js';
 import { getResolvedVocabConfig } from '../../helpers/translation-helpers.js';
 import { configureProject } from '../../../../../utils/configure.js';
 import type { SkuContext } from '../../../../../context/createSkuContext.js';
@@ -27,7 +26,11 @@ export const compileAction = async ({
       log('Watching for changes to translations');
     }
 
-    await compile({ watch }, vocabConfigFromSkuConfig);
+    await compileVocab({
+      watch,
+      vocabConfig: vocabConfigFromSkuConfig,
+      skuContext,
+    });
 
     if (!watch) {
       log('Successfully compiled translations');

@@ -104,6 +104,9 @@ describe('resolveWorkspaceCompilePackages', () => {
       'packages/ui/package.json': toJson({ name: '@my-org/ui' }),
       'apps/web/package.json': toJson({ name: 'web' }),
       'apps/web/local-subpkg/package.json': toJson({ name: 'local-subpkg' }),
+      'apps/web/..dotdot-subpkg/package.json': toJson({
+        name: 'dotdot-subpkg',
+      }),
       'apps/web/node_modules/sku': ({ symlink }) =>
         symlink('../../../packages/sku'),
       'apps/web/node_modules/@my-org/ui': ({ symlink }) =>
@@ -112,6 +115,8 @@ describe('resolveWorkspaceCompilePackages', () => {
         symlink('../../../../packages/ui'),
       'apps/web/node_modules/local-subpkg': ({ symlink }) =>
         symlink('../local-subpkg'),
+      'apps/web/node_modules/dotdot-subpkg': ({ symlink }) =>
+        symlink('../..dotdot-subpkg'),
     });
 
     const result = resolveWorkspaceCompilePackages({
@@ -119,6 +124,7 @@ describe('resolveWorkspaceCompilePackages', () => {
         'sku',
         'not-installed',
         'local-subpkg',
+        'dotdot-subpkg',
         '@my-org/ui',
         '@my-org/ui',
         '@my-org/ui-alias',

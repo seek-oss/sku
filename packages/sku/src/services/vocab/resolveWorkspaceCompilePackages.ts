@@ -66,7 +66,10 @@ const resolvePackageDir = (
 
 const isWithinDir = (targetDir: string, parentDir: string): boolean => {
   const rel = relative(parentDir, targetDir);
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+  return (
+    rel === '' ||
+    (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel))
+  );
 };
 
 /**

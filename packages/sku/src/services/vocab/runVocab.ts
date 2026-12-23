@@ -25,22 +25,27 @@ export const compileVocab = async ({
 
   const closers: Array<() => Promise<void>> = [];
 
-  const closeApp = await compile({ watch }, vocabConfig);
-  if (closeApp) {
-    closers.push(closeApp);
-  }
-
-  for (const pkg of workspacePackages) {
-    log(
-      `Compiling Vocab translations for workspace package ${pkg.name} (${pkg.dir})`,
-    );
-    const closePkg = await compile(
-      { watch },
-      { ...vocabConfig, projectRoot: pkg.dir },
-    );
-    if (closePkg) {
-      closers.push(closePkg);
+  try {
+    const closeApp = await compile({ watch }, vocabConfig);
+    if (closeApp) {
+      closers.push(closeApp);
     }
+
+    for (const pkg of workspacePackages) {
+      log(
+        `Compiling Vocab translations for workspace package ${pkg.name} (${pkg.dir})`,
+      );
+      const closePkg = await compile(
+        { watch },
+        { ...vocabConfig, projectRoot: pkg.dir },
+      );
+      if (closePkg) {
+        closers.push(closePkg);
+      }
+    }
+  } catch (error) {
+    await Promise.allSettled(closers.map((close) => close()));
+    throw error;
   }
 
   if (watch) {

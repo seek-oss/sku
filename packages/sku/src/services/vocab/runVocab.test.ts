@@ -1,12 +1,15 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import * as vocabCore from '@vocab/core';
 import type { UserConfig } from '@vocab/core';
 import { createFixture, type FsFixture } from 'fs-fixture';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { SkuContext } from '../../context/createSkuContext.js';
 import { compileVocab, validateVocab } from './runVocab.js';
+
+vi.mock('@vocab/core', { spy: true });
 
 const toJson = (value: Record<string, unknown>) =>
   `${JSON.stringify(value, null, 2)}\n`;
@@ -127,6 +130,34 @@ describe('compileVocab', () => {
     expect(
       existsSync(join(fixture.path, 'packages/ui/src/Error.vocab/index.ts')),
     ).toBe(true);
+  });
+
+  it('closes already-started watchers if compiling a workspace package fails in watch mode', async () => {
+    fixture = await createFixture({
+      'packages/ui/package.json': toJson({
+        name: '@my-org/ui',
+        exports: { '.': './src/index.ts' },
+      }),
+      'apps/web/package.json': toJson({ name: 'web' }),
+      'apps/web/node_modules/@my-org/ui': ({ symlink }) =>
+        symlink('../../../../packages/ui'),
+    });
+
+    const closeApp = vi.fn().mockResolvedValue(undefined);
+    vi.spyOn(vocabCore, 'compile')
+      .mockResolvedValueOnce(closeApp)
+      .mockRejectedValueOnce(new Error('Workspace compile failed'));
+
+    const appRoot = join(fixture.path, 'apps/web');
+    await expect(
+      compileVocab({
+        watch: true,
+        vocabConfig: createVocabConfig(appRoot),
+        skuContext: createStubSkuContext(['@my-org/ui']),
+      }),
+    ).rejects.toThrow('Workspace compile failed');
+
+    expect(closeApp).toHaveBeenCalledTimes(1);
   });
 });
 
